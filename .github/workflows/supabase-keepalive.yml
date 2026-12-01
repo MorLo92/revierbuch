@@ -1,7 +1,7 @@
 name: Supabase wach halten
 
 # Das kostenlose Supabase-Projekt wird nach 7 Tagen ohne Aktivität pausiert.
-# Dieser Job fragt alle 3 Tage die Datenbank ab (nur lesen, liefert dank Zeilenregeln keine Daten).
+# Dieser Job fragt alle 3 Tage die Datenbank ab (anonym, es werden keine Daten ausgegeben).
 on:
   schedule:
     - cron: '17 6 */3 * *'
@@ -24,4 +24,6 @@ jobs:
             -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
             "$URL/rest/v1/profiles?select=id&limit=1")
           echo "HTTP $code"; head -c 200 /tmp/out.json; echo
-          test "$code" = "200"
+          # 200 = Antwort mit Daten; 401 mit Code 42501 = die Datenbank hat die Abfrage geprüft und
+          # den anonymen Zugriff abgewiesen (so soll es sein). Beides zählt als Aktivität.
+          if [ "$code" = "200" ] || grep -q '"42501"' /tmp/out.json; then echo "Datenbank erreichbar"; else exit 1; fi
