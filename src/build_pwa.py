@@ -582,6 +582,9 @@ sub("  var b=$('#f-save');b.disabled=true;\n", "  if(d.sid){o.sid=d.sid;o.shl=d.
 sub("hookNewPost(o,d);wxAttach(coll,o);closeSheet();", "hookNewPost(o,d);wxAttach(coll,o);shAfterSave(coll,o);closeSheet();")
 sub("openSheet('<h2>'+(isEdit?title+' bearbeiten':'Neu: '+title)+'</h2>'+body+", "openSheet('<h2>'+(isEdit?title+' bearbeiten':'Neu: '+title)+'</h2>'+body+shFormHtml(kind,d)+")
 sub("guard(Store.del(coll,d.id),'Löschen fehlgeschlagen').then(", "(shOnDelete(coll,d.id),guard(Store.del(coll,d.id),'Löschen fehlgeschlagen')).then(")
+sub("  del:function(coll,id){var _o=", "  del:function(coll,id){try{shOnDelete(coll,id)}catch(e){}var _o=")
+sub("  $('#f-poshint').textContent=h;\n}", "  $('#f-poshint').textContent=h;try{shFormUpd()}catch(e){}\n}")
+sub("function importBackup(j){", "function importBackup(j){\n  ['markers','sightings','kills'].forEach(function(c){if(j&&Array.isArray(j[c]))j[c].forEach(function(o){if(o&&typeof o==='object'){delete o.sid;delete o.shl;delete o.sh}})});")
 
 # ---------- Drückjagd-Planung ----------
 sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('share.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
@@ -794,7 +797,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v56';
+const VERSION='v57';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;

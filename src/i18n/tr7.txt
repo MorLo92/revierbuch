@@ -193,3 +193,8 @@ Eingetragen von ¦ Saisi par ¦ Agedron vum ¦ Entered by
 ungefähr (Gastansicht) ¦ approximative (vue invité) ¦ ongeféier (Gaschtsiicht) ¦ approximate (guest view)
 Geteilt ¦ Partagé ¦ Gedeelt ¦ Shared
 In Gruppe geteilt, Los ¦ Partagé avec le groupe, lot ¦ An der Grupp gedeelt, Los ¦ Shared with group, lot
+Wartet auf das Teilen ¦ En attente de partage ¦ Waart op d'Deelen ¦ Waiting to be shared
+Genauigkeit ¦ Précision ¦ Genauegkeet ¦ Accuracy
+Ein Eintrag konnte nicht geteilt werden (keine Berechtigung). ¦ Une entrée n'a pas pu être partagée (pas d'autorisation). ¦ Een Androung konnt net gedeelt ginn (keng Berechtegung). ¦ An entry could not be shared (no permission).
+Ein Eintrag konnte nicht geteilt werden. ¦ Une entrée n'a pas pu être partagée. ¦ Een Androung konnt net gedeelt ginn. ¦ An entry could not be shared.
+Du ¦ Toi ¦ Du ¦ You
