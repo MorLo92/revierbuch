@@ -1,0 +1,154 @@
+/* ---------- Wetter und Wind (Open-Meteo, ohne Schlüssel) ---------- */
+var WX_KEY='revierbuch.wx',WX={d:null,busy:null};
+var WX_CARD='https://api.open-meteo.com/v1/forecast';
+var WX_ARCH='https://archive-api.open-meteo.com/v1/archive';
+var WX_HOURLY='temperature_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+function wxOn(){return D.settings.wxOff!==true}
+function wxLoad(){try{var c=JSON.parse(localStorage.getItem(WX_KEY)||'null');if(c&&c.cur&&c.t&&c.hr)WX.d=c}catch(e){}}
+function wxSave(){try{localStorage.setItem(WX_KEY,JSON.stringify(WX.d))}catch(e){}}
+wxLoad();
+/* Richtungen: Grad (woher der Wind kommt) in Himmelsrichtung, je Sprache */
+var WX_DIRS={de:['N','NO','O','SO','S','SW','W','NW'],fr:['N','NE','E','SE','S','SO','O','NO'],lb:['N','NO','O','SO','S','SW','W','NW'],en:['N','NE','E','SE','S','SW','W','NW']};
+function wxDirName(deg){var a=WX_DIRS[LANG]||WX_DIRS.de;return a[Math.round((((deg%360)+360)%360)/45)%8]}
+function wxBft(kmh){var l=[1,6,12,20,29,39,50,62,75,89,103,118];for(var i=0;i<l.length;i++)if(kmh<l[i])return i;return 12}
+function wxRound(x){return Math.round(x*20)/20}
+function wxPosNow(){var p=typeof defaultPos==='function'?defaultPos():{lat:49.8,lon:6.1};return {lat:wxRound(p.lat),lon:wxRound(p.lon)}}
+function wxCodeText(c){
+  if(c==null)return '';
+  if(c===0)return 'klar';if(c===1)return 'überwiegend klar';if(c===2)return 'teils bewölkt';if(c===3)return 'bedeckt';
+  if(c===45||c===48)return 'Nebel';if(c>=51&&c<=57)return 'Nieselregen';if(c>=61&&c<=67)return 'Regen';
+  if(c>=71&&c<=77)return 'Schnee';if(c>=80&&c<=82)return 'Regenschauer';if(c===85||c===86)return 'Schneeschauer';if(c>=95)return 'Gewitter';
+  return 'wechselhaft';
+}
+function wxFetchJson(url,ms){
+  var ac=typeof AbortController!=='undefined'?new AbortController():null,t=ac?setTimeout(function(){ac.abort()},ms||8000):0;
+  return fetch(url,{signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('wx '+r.status);return r.json()},function(e){clearTimeout(t);throw e});
+}
+/* Aktuelles Wetter und die nächsten 24 Stunden */
+function wxRefresh(force){
+  if(!wxOn())return Promise.resolve(null);
+  if(WX.busy)return WX.busy;
+  var p=wxPosNow();
+  if(!force&&WX.d&&Date.now()-WX.d.t<30*60000&&Math.abs(WX.d.lat-p.lat)<0.1&&Math.abs(WX.d.lon-p.lon)<0.1)return Promise.resolve(WX.d);
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(WX.d);
+  var url=WX_CARD+'?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly='+WX_HOURLY+'&forecast_days=2&wind_speed_unit=kmh&timezone=auto';
+  WX.busy=wxFetchJson(url,9000).then(function(j){
+    var c=j.current||{},h=j.hourly||{},hr=[],now=Date.now();
+    (h.time||[]).forEach(function(s,i){var ts=new Date(s).getTime();if(isNaN(ts)||ts<now-3600000||hr.length>=26)return;hr.push({ts:ts,t:h.temperature_2m[i],w:h.wind_speed_10m[i],d:h.wind_direction_10m[i],g:h.wind_gusts_10m[i],p:h.precipitation[i],c:h.weather_code[i]})});
+    WX.d={t:Date.now(),lat:p.lat,lon:p.lon,cur:{t:c.temperature_2m,a:c.apparent_temperature,p:c.precipitation,c:c.weather_code,w:c.wind_speed_10m,d:c.wind_direction_10m,g:c.wind_gusts_10m},hr:hr};
+    wxSave();WX.busy=null;wxAfter();return WX.d;
+  },function(){WX.busy=null;wxAfter();return WX.d});
+  return WX.busy;
+}
+function wxAfter(){
+  try{wxMapUpdate();if(S.tab==='start'&&$('#startBody')&&$('#sheet').hidden&&typeof renderStart==='function'&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))renderStart()}catch(e){}
+}
+/* Pfeil: zeigt, wohin der Wind weht */
+function wxArrow(deg,size){
+  var s=size||22;
+  return '<svg class="wxar" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+Math.round((deg||0)%360)+'deg);flex:none"><path d="M12 3v17M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function wxHm(ts){var d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function wxAge(){if(!WX.d)return '';var m=Math.round((Date.now()-WX.d.t)/60000);return m<2?'gerade eben':m<60?('vor '+m+' Min.'):('Stand '+wxHm(WX.d.t))}
+function wxAgeHtml(){var a=wxAge();return /\d/.test(a)?'<span>'+a+'</span>':'<span>'+a+'</span>'}
+function wxWindLine(w,d,g){
+  if(w==null||d==null)return '';
+  return '<span data-noi18n>'+wxDirName(d)+' · '+Math.round(w)+' km/h'+'</span>'+(g!=null&&g-w>=8?'<span data-noi18n> · </span><span>Böen</span> <span data-noi18n>'+Math.round(g)+'</span>':'');
+}
+/* Bewertung für einen Sitz mit Blickrichtung: Wind von vorn ist günstig */
+function wxSeatAdvice(dirSeat,windFrom){
+  if(typeof dirSeat!=='number'||windFrom==null)return null;
+  var dl=Math.abs(((windFrom-dirSeat)+540)%360-180);
+  if(dl<=50)return {k:'ok',t:'Wind kommt von vorn: günstig'};
+  if(dl<=115)return {k:'mid',t:'Wind kommt von der Seite: bedingt günstig'};
+  return {k:'bad',t:'Wind kommt von hinten: das Wild kann dich wittern'};
+}
+function wxCardHtml(){
+  if(!wxOn())return '';
+  wxRefresh(false);
+  var d=WX.d;
+  var head='<div style="display:flex;align-items:center;gap:8px"><h2 class="sec" style="margin:0;flex:1">Wetter und Wind</h2><button class="btn sm" type="button" data-wxr style="min-height:32px">Aktualisieren</button></div>';
+  if(!d)return '<div class="card">'+head+'<p class="hint" style="margin-top:8px">'+(WX.busy?'Wetter wird geladen …':'Noch keine Wetterdaten. Sie werden geladen, sobald du online bist.')+'</p></div>';
+  var c=d.cur,stale=Date.now()-d.t>90*60000;
+  var h='<div style="display:flex;align-items:center;gap:14px;margin-top:8px"><div class="big" style="min-width:0" data-noi18n>'+Math.round(c.t)+'°</div><div style="min-width:0"><div>'+esc(wxCodeText(c.c))+'</div>'+(c.a!=null?'<div class="hint"><span data-noi18n>'+Math.round(c.a)+'° </span><span>gefühlt</span></div>':'')+'</div></div>';
+  h+='<div style="display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--ink)">'+wxArrow(c.d,30)+'<div><div><b>Wind aus</b> '+wxWindLine(c.w,c.d,c.g)+'</div><div class="hint">Windstärke <span data-noi18n>'+wxBft(c.w)+'</span> Bft'+(c.p>0?' · Niederschlag <span data-noi18n>'+c.p+'</span> mm':'')+'</div></div></div>';
+  var hrs=d.hr.filter(function(x){return x.ts>=Date.now()-1800000}).filter(function(x,i){return i%3===0}).slice(0,8);
+  if(hrs.length)h+='<div style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px">'+hrs.map(function(x){return '<div style="flex:none;min-width:52px;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:6px"><div class="hint" data-noi18n>'+wxHm(x.ts)+'</div><div data-noi18n><b>'+Math.round(x.t)+'°</b></div><div style="display:flex;justify-content:center;margin:2px 0">'+wxArrow(x.d,18)+'</div><div class="hint" data-noi18n>'+Math.round(x.w)+'</div>'+(x.p>0.1?'<div class="hint" data-noi18n>'+x.p+' mm</div>':'')+'</div>'}).join('')+'</div>';
+  h+='<p class="hint" style="margin-top:8px">'+(stale?'<span>Zuletzt geladen:</span> ':'')+wxAgeHtml()+' <span data-noi18n>·</span> <span>Quelle: Open-Meteo. Der Pfeil zeigt, wohin der Wind weht. Km/h bei den Stunden.</span></p>';
+  return '<div class="card">'+head+h+'</div>';
+}
+function wxBindStart(){
+  $$('#startBody [data-wxr]').forEach(function(b){b.onclick=function(){b.disabled=true;toast('Wetter wird geladen …');wxRefresh(true).then(function(d){if(!d)toast('Keine Verbindung. Gezeigt werden die zuletzt geladenen Werte.');else renderStart()})}});
+}
+/* Windanzeige auf der Karte */
+function wxMapUpdate(){
+  var b=$('#windBox');if(!b)return;
+  if(!wxOn()||!WX.d){b.hidden=true;return}
+  var c=WX.d.cur;if(c.w==null){b.hidden=true;return}
+  b.hidden=false;b.innerHTML=wxArrow(c.d,22)+'<span data-noi18n>'+wxDirName(c.d)+' '+Math.round(c.w)+'</span>';
+  b.title='Wind aus '+wxDirName(c.d)+', '+Math.round(c.w)+' km/h';
+}
+document.addEventListener('click',function(e){
+  var w=e.target.closest&&e.target.closest('#windBox');if(!w)return;
+  openSheet('<h2>Wetter und Wind</h2><div id="wxSheet"></div><div class="btnrow"><button class="btn primary" type="button" id="wxClose">Schließen</button></div>');
+  var box=$('#wxSheet');box.innerHTML=wxCardHtml();$('#wxClose').onclick=closeSheet;
+  $$('#wxSheet [data-wxr]').forEach(function(b){b.onclick=function(){wxRefresh(true).then(function(){box.innerHTML=wxCardHtml()})}});
+});
+/* Hochsitz: Blickrichtung */
+var WX_SEATDIRS=[['','keine Angabe'],['0','Norden'],['45','Nordosten'],['90','Osten'],['135','Südosten'],['180','Süden'],['225','Südwesten'],['270','Westen'],['315','Nordwesten']];
+function wxDirVal(v){if(v===''||v==null)return undefined;var n=parseInt(v,10);return isNaN(n)||n<0||n>359?undefined:n}
+function wxSeatField(d){
+  return '<label class="field"><span class="lbl">Blickrichtung (für den Wind-Hinweis)</span><select data-f="dir">'+WX_SEATDIRS.map(function(o){return '<option value="'+o[0]+'"'+(String(d.dir==null?'':d.dir)===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>';
+}
+/* Zusatzzeilen in den Detailansichten */
+function wxDetailRows(kind,o){
+  if(!wxOn())return '';
+  if(kind==='fac'){
+    if(typeof SEATS==='undefined'||SEATS.indexOf(o.type)<0)return '';
+    var r='';
+    if(typeof o.dir==='number')r+='<dt>Blickrichtung</dt><dd><span data-noi18n>'+wxDirName(o.dir)+'</span></dd>';
+    if(WX.d&&WX.d.cur.w!=null){
+      r+='<dt>Wind jetzt</dt><dd style="display:flex;align-items:center;gap:6px">'+wxArrow(WX.d.cur.d,18)+wxWindLine(WX.d.cur.w,WX.d.cur.d,WX.d.cur.g)+'</dd>';
+      var a=wxSeatAdvice(o.dir,WX.d.cur.d);
+      if(a)r+='<dt>Hinweis</dt><dd><b>'+esc(a.t)+'</b></dd>';
+      else r+='<dt>Hinweis</dt><dd class="hint">Trage bei der Einrichtung die Blickrichtung ein, dann bewertet die App den Wind.</dd>';
+    }else r+='<dt>Wind jetzt</dt><dd class="hint">Keine Wetterdaten geladen.</dd>';
+    return r;
+  }
+  if(o.wx&&o.wx.w!=null)return '<dt>Wetter</dt><dd><span data-noi18n>'+(o.wx.t!=null?Math.round(o.wx.t)+'° · ':'')+'</span>'+esc(wxCodeText(o.wx.c))+'</dd><dt>Wind</dt><dd style="display:flex;align-items:center;gap:6px">'+wxArrow(o.wx.d,18)+wxWindLine(o.wx.w,o.wx.d,o.wx.g)+'</dd>';
+  return '';
+}
+/* Wetter zum Zeitpunkt eines Eintrags mitspeichern (im Hintergrund, nur online) */
+function wxAt(lat,lon,ts){
+  var now=Date.now(),age=now-ts,la=wxRound(lat),lo=wxRound(lon),day=new Date(ts).toISOString().slice(0,10);
+  var url;
+  if(age<=6*864e5&&ts<=now+36e5)url=WX_CARD+'?latitude='+la+'&longitude='+lo+'&hourly='+WX_HOURLY+'&past_days=7&forecast_days=1&wind_speed_unit=kmh&timezone=UTC';
+  else if(ts<now)url=WX_ARCH+'?latitude='+la+'&longitude='+lo+'&start_date='+day+'&end_date='+day+'&hourly='+WX_HOURLY+'&wind_speed_unit=kmh&timezone=UTC';
+  else return Promise.resolve(null);
+  return wxFetchJson(url,9000).then(function(j){
+    var h=j.hourly||{},best=-1,bd=1e18;
+    (h.time||[]).forEach(function(s,i){var t=new Date(s+'Z').getTime(),dd=Math.abs(t-ts);if(!isNaN(dd)&&dd<bd){bd=dd;best=i}});
+    if(best<0||bd>90*60000||h.wind_speed_10m[best]==null)return null;
+    return {at:ts,t:h.temperature_2m[best],w:h.wind_speed_10m[best],d:h.wind_direction_10m[best],g:h.wind_gusts_10m[best],p:h.precipitation[best],c:h.weather_code[best]};
+  });
+}
+function wxAttach(coll,o){
+  if(!wxOn()||(coll!=='kills'&&coll!=='sightings')||typeof o.lat!=='number'||typeof o.lon!=='number')return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  var ts=new Date(o.ts).getTime();if(isNaN(ts))return;
+  if(o.wx&&Math.abs((o.wx.at||0)-ts)<2*3600000)return;
+  wxAt(o.lat,o.lon,ts).then(function(w){
+    if(!w)return;
+    var cur=G(coll).filter(function(x){return x.id===o.id})[0];if(!cur||cur.ts!==o.ts)return;
+    var n=clone(cur);n.wx=w;return Store.put(coll,n,true);
+  }).catch(function(){});
+}
+function wxSetCardHtml(){
+  return '<div class="card"><h2 class="sec">Wetter und Wind</h2><p class="hint">Zeigt auf der Startseite, am Hochsitz und auf der Karte Wetter und Wind. Bei Abschüssen und Sichtungen wird das Wetter zum Zeitpunkt mitgespeichert. Dazu fragt die App open-meteo.com ab und sendet deinen Standort auf etwa 5 km gerundet, ohne Namen oder Konto.</p><div class="btnrow"><button class="btn" id="wxTog" type="button">'+(wxOn()?'Wetter ausschalten':'Wetter einschalten')+'</button></div></div>';
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('#wxTog'))return;
+  guard(Store.setting({wxOff:wxOn()?true:false})).then(function(){if(wxOn())wxRefresh(true);try{wxMapUpdate()}catch(x){}});
+});
+setTimeout(function(){wxRefresh(false)},1500);
+setInterval(function(){if(!document.hidden)wxRefresh(false)},10*60000);

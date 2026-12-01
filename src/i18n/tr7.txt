@@ -104,3 +104,53 @@ Mitglieder ¦ Membres ¦ Memberen ¦ Members
 Keine Berechtigung. ¦ Pas d'autorisation. ¦ Keng Beruechtegung. ¦ No permission.
 Beim Löschen deines Kontos bleiben geteilte Einträge im Los. ¦ Lors de la suppression de ton compte, les entrées partagées restent dans le lot. ¦ Wann däi Kont geläscht gëtt, bleiwe gedeelt Androunge am Lous. ¦ When you delete your account, shared entries stay in the lot.
 Löschen: ¦ Supprimer : ¦ Läschen: ¦ Delete:
+Wetter und Wind ¦ Météo et vent ¦ Wieder a Wand ¦ Weather and wind
+Aktualisieren ¦ Actualiser ¦ Aktualiséieren ¦ Refresh
+Wetter wird geladen … ¦ Chargement de la météo … ¦ Wieder gëtt gelueden … ¦ Loading weather …
+Noch keine Wetterdaten. Sie werden geladen, sobald du online bist. ¦ Pas encore de données météo. Elles seront chargées dès que tu es en ligne. ¦ Nach keng Wiederdaten. Si ginn gelueden, soubal s du online bass. ¦ No weather data yet. They load as soon as you are online.
+Keine Verbindung. Gezeigt werden die zuletzt geladenen Werte. ¦ Pas de connexion. Les dernières valeurs chargées sont affichées. ¦ Keng Verbindung. Déi lescht gelueden Wäerter ginn ugewisen. ¦ No connection. Showing the last loaded values.
+Wind aus ¦ Vent de ¦ Wand aus ¦ Wind from
+Windstärke ¦ Force du vent ¦ Wandstäerkt ¦ Wind force
+Niederschlag ¦ Précipitations ¦ Niddersching ¦ Precipitation
+Zuletzt geladen: ¦ Dernier chargement : ¦ Zulescht gelueden: ¦ Last loaded:
+Quelle: Open-Meteo. Der Pfeil zeigt, wohin der Wind weht. Km/h bei den Stunden. ¦ Source : Open-Meteo. La flèche montre où le vent souffle. Km/h pour les heures. ¦ Quell: Open-Meteo. De Feil weist, wouhin de Wand bléist. Km/h bei den Stonnen. ¦ Source: Open-Meteo. The arrow shows where the wind blows. Km/h for the hours.
+klar ¦ dégagé ¦ kloer ¦ clear
+überwiegend klar ¦ plutôt dégagé ¦ iwwerwiegend kloer ¦ mostly clear
+teils bewölkt ¦ partiellement nuageux ¦ deelweis bewölkt ¦ partly cloudy
+bedeckt ¦ couvert ¦ bedeckt ¦ overcast
+Nebel ¦ brouillard ¦ Niwwel ¦ fog
+Nieselregen ¦ bruine ¦ Niselreen ¦ drizzle
+Regen ¦ pluie ¦ Reen ¦ rain
+Schnee ¦ neige ¦ Schnéi ¦ snow
+Regenschauer ¦ averses de pluie ¦ Reenschauer ¦ rain showers
+Schneeschauer ¦ averses de neige ¦ Schnéischauer ¦ snow showers
+Gewitter ¦ orage ¦ Donnerwieder ¦ thunderstorm
+wechselhaft ¦ variable ¦ wiesselhaft ¦ changeable
+Blickrichtung ¦ Direction de vue ¦ Bléckrichtung ¦ Facing direction
+Blickrichtung (für den Wind-Hinweis) ¦ Direction de vue (pour l'indication du vent) ¦ Bléckrichtung (fir de Wand-Hiweis) ¦ Facing direction (for the wind hint)
+keine Angabe ¦ non précisé ¦ keng Angab ¦ not specified
+Norden ¦ nord ¦ Norden ¦ north
+Nordosten ¦ nord-est ¦ Nordosten ¦ northeast
+Osten ¦ est ¦ Osten ¦ east
+Südosten ¦ sud-est ¦ Südosten ¦ southeast
+Süden ¦ sud ¦ Süden ¦ south
+Südwesten ¦ sud-ouest ¦ Südwesten ¦ southwest
+Westen ¦ ouest ¦ Westen ¦ west
+Nordwesten ¦ nord-ouest ¦ Nordwesten ¦ northwest
+Wind jetzt ¦ Vent actuel ¦ Wand elo ¦ Wind now
+Hinweis ¦ Remarque ¦ Hiweis ¦ Hint
+Wind kommt von vorn: günstig ¦ Le vent vient de face : favorable ¦ Wand kënnt vu virun: gënschteg ¦ Wind from the front: favourable
+Wind kommt von der Seite: bedingt günstig ¦ Le vent vient du côté : moyennement favorable ¦ Wand kënnt vun der Säit: bedingt gënschteg ¦ Wind from the side: partly favourable
+Wind kommt von hinten: das Wild kann dich wittern ¦ Le vent vient de derrière : le gibier peut te sentir ¦ Wand kënnt vun hanne: d'Wëld ka dech wittere ¦ Wind from behind: game can scent you
+Trage bei der Einrichtung die Blickrichtung ein, dann bewertet die App den Wind. ¦ Indique la direction de vue dans l'installation, l'app évaluera alors le vent. ¦ Gëff bei der Astellung d'Bléckrichtung an, da bewäert d'App de Wand. ¦ Enter the facing direction in the facility, then the app rates the wind.
+Keine Wetterdaten geladen. ¦ Aucune donnée météo chargée. ¦ Keng Wiederdaten gelueden. ¦ No weather data loaded.
+Wetter ¦ Météo ¦ Wieder ¦ Weather
+Wind ¦ Vent ¦ Wand ¦ Wind
+Wetter ausschalten ¦ Désactiver la météo ¦ Wieder ausschalten ¦ Turn weather off
+Wetter einschalten ¦ Activer la météo ¦ Wieder uschalten ¦ Turn weather on
+Zeigt auf der Startseite, am Hochsitz und auf der Karte Wetter und Wind. Bei Abschüssen und Sichtungen wird das Wetter zum Zeitpunkt mitgespeichert. Dazu fragt die App open-meteo.com ab und sendet deinen Standort auf etwa 5 km gerundet, ohne Namen oder Konto. ¦ Affiche la météo et le vent sur la page d'accueil, au mirador et sur la carte. Pour les tirs et observations, la météo du moment est enregistrée. L'app interroge open-meteo.com et envoie ta position arrondie à environ 5 km, sans nom ni compte. ¦ Weist Wieder a Wand op der Startsäit, um Hochsëtz an op der Kaart. Bei Ofschëss a Gesiichte gëtt d'Wieder vum Zäitpunkt matgespäichert. Dozou freet d'App open-meteo.com of a schéckt däi Standuert op ongeféier 5 km ofgerënnt, ouni Numm oder Konto. ¦ Shows weather and wind on the home page, at the high seat and on the map. For kills and sightings the weather at that time is saved. The app queries open-meteo.com and sends your location rounded to about 5 km, without name or account.
+Böen ¦ rafales ¦ Bäen ¦ gusts
+gefühlt ¦ ressenti ¦ gefillt ¦ feels like
+gerade eben ¦ à l'instant ¦ grad elo ¦ just now
+vor {n} Min. ¦ il y a {n} min ¦ virun {n} Min. ¦ {n} min ago
+Stand {n} ¦ à {n} ¦ Stand {n} ¦ as of {n}

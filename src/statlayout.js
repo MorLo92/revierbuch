@@ -8,7 +8,7 @@ function statCid0(el){
   if(t.indexOf('Jagdzeiten')===0)return 'jz';if(t.indexOf('Fläche nach Kultur')===0)return 'crop';if(t.indexOf('Abschussplan')===0)return t.indexOf('meine Lose')>-1?'lotplan':'plan';if(t.indexOf('Wildschaden')===0)return 'dmg';
   return '';
 }
-var START_CARDS=[['quick','Schnellaktionen'],['recent','Letzte Einträge'],['jz','Jagdzeiten heute'],['res','Anstehende Ansitze'],['hunt','Nächste Drückjagd'],['plan','Abschussplan meiner Lose'],['kills','Meine Abschüsse'],['dmg','Wildschaden'],['crop','Fläche nach Kultur']];
+var START_CARDS=[['quick','Schnellaktionen'],['wx','Wetter und Wind'],['recent','Letzte Einträge'],['jz','Jagdzeiten heute'],['res','Anstehende Ansitze'],['hunt','Nächste Drückjagd'],['plan','Abschussplan meiner Lose'],['kills','Meine Abschüsse'],['dmg','Wildschaden'],['crop','Fläche nach Kultur']];
 var CARD_CFG={
   stats:{box:'#statsBody',sel:'#statsBody > .card',cards:STAT_CARDS,ok:'statOrder',hk:'statHidden',cid:statCid,grp:STAT_GRP,title:'Statistik anpassen',after:function(){renderStats()}},
   tabs:{cards:function(){return TAB_ALL},ok:'tabOrder',hk:'tabHidden',grp:{},fixed:['map','data'],title:'Tabs anpassen',after:function(){renderTabs()}},

@@ -552,8 +552,24 @@ sub(".gbtn{display:flex;gap:6px;flex-wrap:wrap;width:100%}",
     ".phx{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:26px;cursor:pointer}\n"
     ".pick{display:flex;align-items:center;gap:10px;cursor:pointer}.pick input{width:22px;height:22px;flex:none}")
 
+
+# ---------- Wetter und Wind ----------
+sub("""data-f="name" value="'+esc(d.name)+'" placeholder=""", """data-f="name" value="'+esc(d.name)+'" placeholder=""")  # anchor check
+sub("""autocomplete="off"></label>'+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""", """autocomplete="off"></label>'+(SEATS.indexOf(d.type)>-1?wxSeatField(d):'')+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""")
+sub("lat:d.lat,lon:d.lon,note:d.note||''}}\n  else{", "lat:d.lat,lon:d.lon,note:d.note||''};var _wd=wxDirVal(d.dir);if(_wd!==undefined&&SEATS.indexOf(d.type)>-1)o.dir=_wd}\n  else{")
+sub("kanzelId:d.kanzelId||'',note:d.note||''}}\n    else{coll='kills'", "kanzelId:d.kanzelId||'',note:d.note||''};if(d.wx)o.wx=d.wx}\n    else{coll='kills'")
+sub("tag:(d.tag||'').trim(),note:d.note||''}}\n  }", "tag:(d.tag||'').trim(),note:d.note||''};if(d.wx)o.wx=d.wx}\n  }")
+sub("hookNewPost(o,d);closeSheet();toast('Gespeichert');", "hookNewPost(o,d);wxAttach(coll,o);closeSheet();toast('Gespeichert');")
+sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }else if(kind==='sight'){", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('fac',o);\n  }else if(kind==='sight'){")
+sub('<div class="scale" id="scale">', '<button class="windbox" id="windBox" type="button" hidden aria-label="Wind"></button><div class="scale" id="scale">')
+sub(".scale{position:absolute;", ".windbox{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:100px;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 13px/1 var(--font-mono)}.windbox[hidden]{display:none}.scale{position:absolute;")
+sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }else{\n    title=o.species;", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('sight',o);\n  }else{\n    title=o.species;")
+sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }\n  openSheet(", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('kill',o);\n  }\n  openSheet(")
+sub("'Breite','Länge','Notiz']];", "'Breite','Länge','Notiz','Wind aus','Wind km/h','Temperatur °C']];")
+sub("k.lon.toFixed(6):''),k.note])});", "k.lon.toFixed(6):''),k.note,k.wx&&k.wx.d!=null?wxDirName(k.wx.d):'',k.wx&&k.wx.w!=null?String(Math.round(k.wx.w)):'',k.wx&&k.wx.t!=null?String(k.wx.t).replace('.',','):''])});")
+
 # ---------- Drückjagd-Planung ----------
-sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
+sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
 sub(".tabs{display:grid;grid-template-columns:repeat(4,1fr);", ".tabs{display:grid;grid-template-columns:repeat(5,1fr);")
 sub(".pick input{width:22px;height:22px;flex:none}", ".pick input{width:22px;height:22px;flex:none}\n.tabs button{letter-spacing:.03em!important;padding-inline:2px!important}")
 sub('<section class="view" id="viewStats" hidden>', '<section class="view" id="viewHunt" hidden><div class="pad gx" id="huntBody"></div></section>\n    <section class="view" id="viewStats" hidden>')
@@ -694,7 +710,7 @@ sub("""<dt>Geschlecht</dt><dd>'+SEX[o.sex]+'</dd>'+(o.kanzelId?'<dt>Von</dt><dd>
 # Konto und Gruppen
 sub('<span class="pill" id="stStore"><i></i><span>Lade …</span></span>', '<button class="pill" id="stStore" type="button" data-accopen aria-label="Konto und Gruppen"><i></i><span>Lade …</span></button>')
 sub("st.title=S.mode==='cloud'?'Deine Daten liegen privat in deinem Konto.':'Die Daten bleiben nur in diesem Browser.';", "st.title=S.mode==='cloud'?'Deine Daten liegen privat in deinem Konto.':'Die Daten bleiben nur in diesem Browser.';accPill(st);")
-sub("""html+='<div class="card"><h2 class="sec">Speicher und Export</h2>'+""", """html+=welCardHtml();html+=langCardHtml();html+=themeCardHtml();html+=accCardHtml();html+='<div class="card"><h2 class="sec">Speicher und Export</h2>'+""")
+sub("""html+='<div class="card"><h2 class="sec">Speicher und Export</h2>'+""", """html+=welCardHtml();html+=langCardHtml();html+=themeCardHtml();html+=wxSetCardHtml();html+=accCardHtml();html+='<div class="card"><h2 class="sec">Speicher und Export</h2>'+""")
 
 # Tab Gruppen
 sub('.attr:empty{display:none}\n', '.attr:empty{display:none}\n#tabs button{min-width:0;overflow:hidden;font-size:clamp(10px,2.9vw,11px)!important;letter-spacing:.01em!important;padding-inline:1px!important}\n')
@@ -763,7 +779,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v51';
+const VERSION='v52';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;
