@@ -90,3 +90,10 @@ Ungültige Rechte ¦ Droits invalides ¦ Ongülteg Rechter ¦ Invalid permission
 Bitte einen Namen eingeben ¦ Veuillez saisir un nom ¦ Gitt w.e.g. en Numm an ¦ Please enter a name
 Los {n} abgeben ¦ Rendre le lot {n} ¦ Lous {n} ofginn ¦ Hand over lot {n}
 {n} Einträge gelöscht ¦ {n} entrées supprimées ¦ {n} Androunge geläscht ¦ {n} entries deleted
+Übernehmen ¦ Reprendre ¦ Iwwerhuelen ¦ Take over
+Los übernommen ¦ Lot repris ¦ Lous iwwerholl ¦ Lot taken over
+Los abgegeben. Die Einträge bleiben, weil eine andere Gruppe das Los weiter verwaltet. ¦ Lot rendu. Les entrées restent, car un autre groupe continue de gérer le lot. ¦ Lous ofginn. D'Androunge bleiwen, well eng aner Grupp d'Lous weider verwalt. ¦ Lot handed over. The entries stay because another group still manages the lot.
+Dein Gesuch für dieses Los wird zurückgezogen. Es werden keine Einträge gelöscht. ¦ Ta demande pour ce lot est retirée. Aucune entrée n'est supprimée. ¦ Däi Gesuch fir dëst Lous gëtt zréckgezunn. Et ginn keng Androunge geläscht. ¦ Your request for this lot is withdrawn. No entries are deleted.
+Das Los wird noch von einer anderen Gruppe verwaltet ¦ Le lot est encore géré par un autre groupe ¦ D'Lous gëtt nach vun enger anerer Grupp verwalt ¦ The lot is still managed by another group
+Die Zielgruppe wartet nicht auf dieses Los ¦ Le groupe cible n'attend pas ce lot ¦ D'Zilgrupp waart net op dëst Lous ¦ The target group is not waiting for this lot
+Der Besitzer eines Eintrags lässt sich nicht ändern ¦ Le propriétaire d'une entrée ne peut pas être modifié ¦ De Besëtzer vun enger Androung kann net geännert ginn ¦ The owner of an entry cannot be changed

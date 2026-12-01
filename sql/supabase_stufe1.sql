@@ -533,6 +533,9 @@ begin
   if uid is null or not private.has_consent() then
     raise exception 'Datenschutzerklärung nicht akzeptiert';
   end if;
+  perform 1 from public.groups g
+    where g.id = (select i.group_id from public.group_invites i where i.code = lower(trim(p_code)))
+    for share;
   select * into inv from public.group_invites
     where code = lower(trim(p_code)) and expires_at > now() and uses < max_uses
     for update;
@@ -769,6 +772,7 @@ begin
   -- alle Gruppen des Nutzers in fester Reihenfolge sperren (verhindert Wettlauf zweier Administratoren)
   perform 1 from public.groups gg
     where gg.id in (select m.group_id from public.group_members m where m.user_id = uid)
+       or gg.created_by = uid
     order by gg.id for update;
   if exists (select 1 from public.group_members m
              where m.user_id = uid and m.is_admin
@@ -795,3 +799,212 @@ begin
 end $$;
 revoke execute on function public.revoke_consent() from public, anon;
 grant execute on function public.revoke_consent() to authenticated;
+
+-- ====================================================================
+-- Nachbesserungen nach dem zweiten Test
+-- ====================================================================
+
+-- Gruppen und Lose pro Person: Sperre je Person, damit gleichzeitige Aufrufe die Limits nicht umgehen
+create or replace function private.claim_lot(gid uuid, lot text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare uid uuid := (select auth.uid());
+begin
+  lot := btrim(coalesce(lot, ''));
+  if lot !~ '^[1-9][0-9]{0,5}$' then raise exception 'Ungültige Losnummer'; end if;
+  perform pg_advisory_xact_lock(hashtext('u' || coalesce(uid::text, '')));
+  perform pg_advisory_xact_lock(hashtext('g' || gid::text));
+  if exists (select 1 from public.group_lots x where x.group_id = gid and x.lot_id = lot) then return; end if;
+  if (select count(*) from public.group_lots x where x.group_id = gid) >= 50 then
+    raise exception 'Höchstens 50 Lose pro Gruppe';
+  end if;
+  if (select count(*) from public.group_lots x join public.group_members m on m.group_id = x.group_id
+      where m.user_id = uid and m.is_admin) >= 100 then
+    raise exception 'Höchstens 100 Lose pro Person';
+  end if;
+  perform pg_advisory_xact_lock(hashtext(lot));
+  insert into public.group_lots (group_id, lot_id, approved)
+  values (gid, lot, not exists (select 1 from public.group_lots x where x.lot_id = lot and x.approved))
+  on conflict (group_id, lot_id) do nothing;
+end $$;
+revoke execute on function private.claim_lot(uuid, text) from public, anon, authenticated;
+
+create or replace function public.create_group(p_name text, p_lots text[])
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := (select auth.uid());
+  gid uuid;
+  lot text;
+  lots text[];
+begin
+  if uid is null or not private.has_consent() then
+    raise exception 'Datenschutzerklärung nicht akzeptiert';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('u' || uid::text));
+  select coalesce(array_agg(distinct btrim(x)), '{}') into lots from unnest(p_lots) x where btrim(coalesce(x, '')) <> '';
+  if coalesce(array_length(lots, 1), 0) = 0 then
+    raise exception 'Mindestens ein Los nötig';
+  end if;
+  if btrim(coalesce(p_name, '')) = '' then raise exception 'Bitte einen Namen eingeben'; end if;
+  if (select count(*) from public.groups g where g.created_by = uid) >= 10 then
+    raise exception 'Höchstens 10 Gruppen pro Person';
+  end if;
+  insert into public.groups (name, created_by) values (btrim(p_name), uid) returning id into gid;
+  insert into public.group_roles (group_id, name, perms) values
+    (gid, 'Jäger', '{"installations":"read","kills":"write","sightings":"write","reservations":"write","hunts":"read","tracks":"read","parcels":"read","damages":"read","plan":"read","photos":"write"}'),
+    (gid, 'Gast',  '{"sightings":"approx","kills":"approx"}');
+  insert into public.group_members (group_id, user_id, is_admin) values (gid, uid, true);
+  foreach lot in array lots loop
+    perform private.claim_lot(gid, lot);
+  end loop;
+  return gid;
+end $$;
+
+-- Freigabe eines Gesuchs: mit Sperre auf dem Los
+create or replace function public.approve_lot(p_group uuid, p_lot text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  p_lot := btrim(coalesce(p_lot, ''));
+  perform pg_advisory_xact_lock(hashtext(p_lot));
+  if not private.is_lot_admin(p_lot) then raise exception 'Keine Berechtigung'; end if;
+  update public.group_lots set approved = true where group_id = p_group and lot_id = p_lot;
+end $$;
+
+-- Wartende Gruppe übernimmt ein Los, das niemand mehr verwaltet (nach Abgabe ohne Ziel)
+create or replace function public.reclaim_lot(p_group uuid, p_lot text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  p_lot := btrim(coalesce(p_lot, ''));
+  if not private.is_admin(p_group) then raise exception 'Nur Administratoren'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_lot));
+  if exists (select 1 from public.group_lots x where x.lot_id = p_lot and x.approved) then
+    raise exception 'Das Los wird noch von einer anderen Gruppe verwaltet';
+  end if;
+  update public.group_lots set approved = true where group_id = p_group and lot_id = p_lot and not approved;
+  if not found then raise exception 'Dieses Los gehört nicht zur Gruppe'; end if;
+end $$;
+revoke execute on function public.reclaim_lot(uuid, text) from public, anon;
+grant execute on function public.reclaim_lot(uuid, text) to authenticated;
+
+-- Eintrag ohne Besitzer-Wechsel; nur release_lot darf den Besitzer leeren (Sitzungsmarke)
+create or replace function private.lock_item_keys()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if pg_trigger_depth() > 1 then return new; end if;  -- Besitzer leeren beim Löschen eines Kontos
+  if new.id <> old.id or new.lot_id <> old.lot_id or new.category <> old.category then
+    raise exception 'Los und Kategorie eines Eintrags lassen sich nicht ändern';
+  end if;
+  if new.owner_id is distinct from old.owner_id
+     and not (new.owner_id is null and coalesce(current_setting('rb.release', true), '') = '1') then
+    raise exception 'Der Besitzer eines Eintrags lässt sich nicht ändern';
+  end if;
+  return new;
+end $$;
+
+-- Als gelöscht markierte Einträge verlieren sofort Inhalt und Position; endgültiges Löschen ist nicht möglich
+create or replace function private.clear_deleted()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.deleted then new.data := '{}'::jsonb; new.lat := null; new.lon := null; end if;
+  return new;
+end $$;
+revoke execute on function private.clear_deleted() from public, anon, authenticated;
+drop trigger if exists shared_items_clear on public.shared_items;
+create trigger shared_items_clear before insert or update on public.shared_items
+  for each row execute function private.clear_deleted();
+drop policy if exists shared_items_delete on public.shared_items;
+
+-- Los abgeben. Eintraege werden nur geloescht, wenn keine andere Gruppe das Los weiter verwaltet
+-- (Rueckgabe -1: Eintraege blieben, weil eine andere Gruppe das Los noch hat). Der Besitzer wird geleert.
+create or replace function public.release_lot(p_group uuid, p_lot text,
+    p_delete_categories text[] default '{}', p_delete_ids uuid[] default '{}', p_to_group uuid default null)
+returns int language plpgsql security definer set search_path = '' as $$
+declare n int := 0; last_holder boolean;
+begin
+  p_lot := btrim(coalesce(p_lot, ''));
+  if not private.is_admin(p_group) then raise exception 'Nur Administratoren'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_lot));
+  if not exists (select 1 from public.group_lots where group_id = p_group and lot_id = p_lot) then
+    raise exception 'Dieses Los gehört nicht zur Gruppe';
+  end if;
+  if p_to_group is not null and not exists (
+       select 1 from public.group_lots where group_id = p_to_group and lot_id = p_lot and not approved and group_id <> p_group) then
+    raise exception 'Die Zielgruppe wartet nicht auf dieses Los';
+  end if;
+  if exists (select 1 from public.group_lots where group_id = p_group and lot_id = p_lot and approved) then
+    last_holder := not exists (select 1 from public.group_lots x
+                               where x.lot_id = p_lot and x.approved and x.group_id <> p_group);
+    if last_holder then
+      update public.shared_items
+         set deleted = true
+       where lot_id = p_lot and not deleted
+         and (category = any(coalesce(p_delete_categories, '{}')) or id = any(coalesce(p_delete_ids, '{}')));
+      get diagnostics n = row_count;
+      perform set_config('rb.release', '1', true);
+      update public.shared_items set owner_id = null where lot_id = p_lot and owner_id is not null;
+      perform set_config('rb.release', '', true);
+    elsif cardinality(coalesce(p_delete_categories, '{}')) + cardinality(coalesce(p_delete_ids, '{}')) > 0 then
+      n := -1;
+    end if;
+  end if;
+  delete from public.group_lots where group_id = p_group and lot_id = p_lot;
+  if p_to_group is not null then
+    update public.group_lots set approved = true
+     where group_id = p_to_group and lot_id = p_lot and not approved
+       and not exists (select 1 from public.group_lots x where x.lot_id = p_lot and x.approved);
+  end if;
+  return n;
+end $$;
+revoke execute on function public.release_lot(uuid, text, text[], uuid[], uuid) from public, anon;
+grant execute on function public.release_lot(uuid, text, text[], uuid[], uuid) to authenticated;
+
+-- Gäste: nur geprüfte Werte aus einer festen Feldliste (Positivprüfung)
+create or replace function private.guest_data(d jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
+  from jsonb_each(case when jsonb_typeof(d) = 'object' then d else '{}'::jsonb end) e
+  where case
+    when e.key in ('species','sex','age','cls')
+      then jsonb_typeof(e.value) = 'string' and (e.value #>> '{}') ~ '^[A-Za-zÄÖÜäöüéèàç ._/-]{1,40}$'
+    when e.key in ('count','cm','cf','cu')
+      then jsonb_typeof(e.value) = 'number' and (e.value #>> '{}') ~ '^[0-9]{1,3}$'
+    when e.key = 'weight'
+      then jsonb_typeof(e.value) = 'number' and (e.value #>> '{}') ~ '^[0-9]{1,3}(\.[0-9])?$'
+    when e.key = 'ts'
+      then jsonb_typeof(e.value) = 'string'
+           and (e.value #>> '{}') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,3})?)?(Z|[+-][0-9]{2}:[0-9]{2})?)?$'
+    else false end;
+$$;
+revoke execute on function private.guest_data(jsonb) from public, anon, authenticated;
+
+-- Abruf in stabiler Reihenfolge (Zeit und Kennung), damit beim seitenweisen Laden nichts verloren geht
+drop function if exists public.list_items(text, timestamptz, int);
+create or replace function public.list_items(p_lot text default null, p_since timestamptz default null,
+    p_since_id uuid default null, p_limit int default 2000)
+returns table (id uuid, lot_id text, category text, owner_id uuid, lat double precision,
+               lon double precision, approx boolean, data jsonb, deleted boolean, updated_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select i.id, i.lot_id, i.category,
+         case when lv.l >= 2 then i.owner_id end,
+         case when i.deleted then null when lv.l >= 2 then i.lat
+              when abs(i.lat) < 80 then round((round(i.lat / 0.001) * 0.001)::numeric, 3)::double precision end,
+         case when i.deleted then null when lv.l >= 2 then i.lon
+              when abs(i.lat) < 80 then round((round(i.lon / 0.0015) * 0.0015)::numeric, 4)::double precision end,
+         lv.l < 2,
+         case when i.deleted then '{}'::jsonb when lv.l >= 2 then i.data else private.guest_data(i.data) end,
+         i.deleted, i.updated_at
+  from public.shared_items i
+  cross join lateral (select private.lot_level(i.lot_id, i.category) as l) lv
+  where lv.l >= 1
+    and (p_lot is null or i.lot_id = p_lot)
+    and (p_since is null or (i.updated_at, i.id) > (p_since, coalesce(p_since_id, '00000000-0000-0000-0000-000000000000'::uuid)))
+  order by i.updated_at, i.id
+  limit greatest(0, least(coalesce(p_limit, 2000), 5000));
+$$;
+revoke execute on function public.list_items(text, timestamptz, uuid, int) from public, anon;
+grant execute on function public.list_items(text, timestamptz, uuid, int) to authenticated;
+
+-- ============ Nur bei bestehenden Daten (bei neuem Projekt nichts zu tun) ============
+-- Alte Gast-Rollen auf die neuen Rechte setzen und unbrauchbare Daten bereinigen:
+update public.group_roles set perms = '{"sightings":"approx","kills":"approx"}'::jsonb
+ where name = 'Gast' and perms ? 'hunts' or (name = 'Gast' and perms ? 'installations');
+update public.shared_items set data = '{}'::jsonb where jsonb_typeof(data) <> 'object';
