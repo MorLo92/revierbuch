@@ -15,6 +15,7 @@ function accMsg(e){
   var m=(e&&e.message)||'';
   if(e instanceof TypeError||(e&&e.name==='AbortError')||/Failed to fetch|NetworkError|Load failed|aborted/i.test(m))return 'Keine Verbindung. Bitte später noch einmal versuchen.';
   if(/JWT expired|Invalid Refresh Token|Refresh Token Not Found/i.test(m))return 'Die Anmeldung ist abgelaufen. Bitte neu anmelden.';
+  if(/permission denied|row-level security|42501/i.test(m))return 'Keine Berechtigung.';
   if(/Could not find the function|PGRST202/i.test(m))return 'Diese Funktion ist auf dem Server noch nicht eingerichtet.';
   if(/duplicate key|already exists/i.test(m))return 'Diesen Namen gibt es schon.';
   if(/^(Internal Server Error|Service Unavailable|Bad Gateway|Gateway Time-?out)/i.test(m)||/^Fehler 5\d\d$/.test(m))return 'Der Server antwortet gerade nicht richtig. Bitte später noch einmal versuchen.';
@@ -146,7 +147,7 @@ function accHome(){
    '<div class="btnrow"><input type="text" id="ac-code" placeholder="Einladungscode" autocomplete="off" autocapitalize="none" style="flex:1;min-width:140px"><button class="btn" type="button" data-acc="join">Beitreten</button></div>'+
    '<p class="warnbox" id="ac-msg" hidden></p>'+
    '<div class="btnrow" style="margin-top:16px"><button class="btn" type="button" data-acc="logout">Abmelden</button><button class="btn" type="button" data-acc="close">Schließen</button></div>'+
-   '<div class="btnrow"><button class="btn sm danger" type="button" data-acc="delaccount">Konto löschen</button></div>'+
+   '<div class="btnrow"><button class="btn sm danger" type="button" data-acc="delaccount">Konto löschen</button></div><p class="hint">Beim Löschen deines Kontos bleiben geteilte Einträge im Los.</p>'+
    '<p class="hint">Geteilt wird noch nichts. Zuerst richten wir Gruppen, Lose und Rollen ein.</p>');
 }
 function accNewGroup(){
@@ -186,14 +187,14 @@ function accGroup(gid){
 function accReleaseView(lot){
   var d=ACC.det;if(!d)return;
   accLoading('Los abgeben');var g0=ACC.gen,gid=ACC.cur;
-  sbq('shared_items?select=category&lot_id=eq.'+encodeURIComponent(lot)+'&deleted=eq.false&limit=5000').then(function(rows){
+  sbRpc('lot_entry_counts',{p_lot:lot}).then(function(rows){
     if(g0!==ACC.gen)return;
-    var cnt={};(rows||[]).forEach(function(x){cnt[x.category]=(cnt[x.category]||0)+1});
+    var cnt={};(rows||[]).forEach(function(x){cnt[x.category]=+x.n});
     var wait=(d.reqs||[]).filter(function(q){return q.lot_id===lot&&q.group_id!==gid});
     var h='<p class="hint">Du gibst Los '+esc(lot)+' ab. Die Einträge gehören zum Los. Wähle, welche Einträge gelöscht werden. Alle anderen bleiben im Los und sind für die Gruppe sichtbar, die das Los danach verwaltet.</p>';
     var mine=d.lots.filter(function(x){return x.lot_id===lot})[0],waiting=mine&&!mine.approved;
     var ks=waiting?[]:ACC_CAT.filter(function(c){return cnt[c[0]]});
-    h+=waiting?'<p class="hint">Dein Gesuch für dieses Los wird zurückgezogen. Es werden keine Einträge gelöscht.</p>':ks.length?'<div class="rows">'+ks.map(function(c){return '<label class="lgrow" style="min-height:44px;gap:10px"><input type="checkbox" class="ac-rc" value="'+c[0]+'" style="width:22px;height:22px;flex:none"><span class="tx"><span>'+esc(c[1])+'</span> <span>löschen</span> <small>('+cnt[c[0]]+')</small></span></label>'}).join('')+'</div>':'<p class="hint">Zu diesem Los gibt es keine geteilten Einträge.</p>';
+    h+=waiting?'<p class="hint">Dein Gesuch für dieses Los wird zurückgezogen. Es werden keine Einträge gelöscht.</p>':ks.length?'<div class="rows">'+ks.map(function(c){return '<label class="lgrow" style="min-height:44px;gap:10px"><input type="checkbox" class="ac-rc" value="'+c[0]+'" style="width:22px;height:22px;flex:none"><span class="tx"><span>Löschen:</span> <span>'+esc(c[1])+'</span> <small>('+cnt[c[0]]+')</small></span></label>'}).join('')+'</div>':'<p class="hint">Zu diesem Los gibt es keine geteilten Einträge.</p>';
     h+='<label class="field" style="margin-top:10px"><span class="lbl">Übergeben an</span><select id="ac-rto"><option value="">Niemanden (das Los wird frei)</option>'+wait.map(function(q){return '<option value="'+esc(q.group_id)+'">'+esc(q.group_name)+'</option>'}).join('')+'</select></label>';
     h+='<p class="warnbox" id="ac-msg" hidden></p><div class="btnrow" style="margin-top:12px"><button class="btn danger" type="button" data-acc="dorelease" data-v="'+esc(lot)+'">Los abgeben</button><button class="btn" type="button" data-acc="group" data-v="'+esc(gid)+'">Zurück</button></div>';
     accShell('Los '+lot+' abgeben',h);
@@ -209,9 +210,9 @@ function accGroupView(msg,newCode){
   if(adm)h+='<div class="btnrow" style="margin-top:8px"><input type="text" id="ac-addlot" inputmode="numeric" placeholder="Losnummer" style="flex:1;min-width:110px"><button class="btn" type="button" data-acc="addlot">Los hinzufügen</button></div>';
   var rq=d.reqs.filter(function(q){return q.group_id!==g.id&&d.lots.some(function(l){return l.approved&&l.lot_id===q.lot_id})});
   if(rq.length)h+='<h3 style="margin:14px 0 6px">Anfragen anderer Gruppen</h3><div class="rows">'+rq.map(function(q){return '<div class="lotrow" style="flex-wrap:wrap"><span style="flex:1;min-width:150px"><b>'+esc(q.group_name)+'</b><br><small>möchte Los '+esc(q.lot_id)+(q.requested_by?' · '+esc(q.requested_by):'')+'</small></span><button class="btn sm primary" type="button" data-acc="approve" data-g="'+esc(q.group_id)+'" data-v="'+esc(q.lot_id)+'">Freigeben</button><button class="btn sm danger" type="button" data-acc="reject" data-g="'+esc(q.group_id)+'" data-v="'+esc(q.lot_id)+'">Ablehnen</button></div>'}).join('')+'</div>';
-  h+='<h3 style="margin:14px 0 6px">Mitglieder ('+d.members.length+')</h3><div class="rows">'+d.members.map(function(m){
+  h+='<h3 style="margin:14px 0 6px"><span>Mitglieder</span> ('+d.members.length+')</h3><div class="rows">'+d.members.map(function(m){
     var me=m.user_id===uid,val=m.is_admin?'admin':(m.role_id||''),noRole=!val;
-    return '<div class="lotrow" style="flex-wrap:wrap"><span style="flex:1;min-width:130px"><b>'+esc(d.names[m.user_id]||'Mitglied')+'</b>'+(me?' <small>(du)</small>':'')+'</span>'+
+    return '<div class="lotrow" style="flex-wrap:wrap"><span style="flex:1;min-width:130px"><b>'+esc(d.names[m.user_id]||'Mitglied')+'</b>'+(me?' <small><span>(du)</span></small>':'')+'</span>'+
       (adm?'<select data-acc-mrole="'+esc(m.user_id)+'" style="flex:none;min-width:130px">'+(noRole?'<option value="" selected disabled>ohne Rolle</option>':'')+'<option value="admin"'+(val==='admin'?' selected':'')+'>Administrator</option>'+d.roles.map(function(r){return '<option value="'+esc(r.id)+'"'+(val===r.id?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')+'</select>'+(me?'':'<button class="btn sm danger" type="button" data-acc="rmmember" data-v="'+esc(m.user_id)+'">Entfernen</button>'):'<small>'+(m.is_admin?'Administrator':esc(roleName(m.role_id)))+'</small>')+'</div>';
   }).join('')+'</div>';
   if(adm){
@@ -303,9 +304,9 @@ $('#sheetBody').addEventListener('click',function(e){
   else if(a==='reclaim'){accRun(b,sbRpc('reclaim_lot',{p_group:ACC.cur,p_lot:v}),function(){toast('Los übernommen');accLoadGroups().then(function(){return accGroup(ACC.cur)})})}
   else if(a==='rmlot'){accReleaseView(v)}
   else if(a==='dorelease'){
-    var cats=$$('.ac-rc').filter(function(x){return x.checked}).map(function(x){return x.value}),to=val('#ac-rto');
+    var g5=ACC.gen,cats=$$('.ac-rc').filter(function(x){return x.checked}).map(function(x){return x.value}),to=val('#ac-rto');
     if(!confirm2(b,cats.length?'Wirklich? Die gewählten Einträge werden gelöscht.':'Wirklich abgeben?'))return;
-    accRun(b,sbRpc('release_lot',{p_group:ACC.cur,p_lot:v,p_delete_categories:cats,p_delete_ids:[],p_to_group:to||null}),function(n){toast(n<0?'Los abgegeben. Die Einträge bleiben, weil eine andere Gruppe das Los weiter verwaltet.':(n?(n+' Einträge gelöscht'):'Los abgegeben'));accLoadGroups().then(function(){return accGroup(ACC.cur)})});
+    accRun(b,sbRpc('release_lot',{p_group:ACC.cur,p_lot:v,p_delete_categories:cats,p_delete_ids:[],p_to_group:to||null}),function(n){if(b)b.disabled=true;if(g5!==ACC.gen)return;toast(n<0?'Los abgegeben. Die Einträge bleiben, weil eine andere Gruppe das Los weiter verwaltet.':(n===1?'1 Eintrag gelöscht':(n?(n+' Einträge gelöscht'):'Los abgegeben')));accLoadGroups().then(function(){return accGroup(ACC.cur)})});
   }
   else if(a==='approve'){accRun(b,sbRpc('approve_lot',{p_group:b.dataset.g,p_lot:v}),function(){toast('Freigegeben');accReload()})}
   else if(a==='reject'){

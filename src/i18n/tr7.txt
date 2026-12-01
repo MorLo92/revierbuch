@@ -97,3 +97,10 @@ Dein Gesuch für dieses Los wird zurückgezogen. Es werden keine Einträge gelö
 Das Los wird noch von einer anderen Gruppe verwaltet ¦ Le lot est encore géré par un autre groupe ¦ D'Lous gëtt nach vun enger anerer Grupp verwalt ¦ The lot is still managed by another group
 Die Zielgruppe wartet nicht auf dieses Los ¦ Le groupe cible n'attend pas ce lot ¦ D'Zilgrupp waart net op dëst Lous ¦ The target group is not waiting for this lot
 Der Besitzer eines Eintrags lässt sich nicht ändern ¦ Le propriétaire d'une entrée ne peut pas être modifié ¦ De Besëtzer vun enger Androung kann net geännert ginn ¦ The owner of an entry cannot be changed
+löschen ¦ supprimer ¦ läschen ¦ delete
+Mitglieder ¦ Membres ¦ Memberen ¦ Members
+(du) ¦ (toi) ¦ (du) ¦ (you)
+1 Eintrag gelöscht ¦ 1 entrée supprimée ¦ 1 Androung geläscht ¦ 1 entry deleted
+Keine Berechtigung. ¦ Pas d'autorisation. ¦ Keng Beruechtegung. ¦ No permission.
+Beim Löschen deines Kontos bleiben geteilte Einträge im Los. ¦ Lors de la suppression de ton compte, les entrées partagées restent dans le lot. ¦ Wann däi Kont geläscht gëtt, bleiwe gedeelt Androunge am Lous. ¦ When you delete your account, shared entries stay in the lot.
+Löschen: ¦ Supprimer : ¦ Läschen: ¦ Delete:

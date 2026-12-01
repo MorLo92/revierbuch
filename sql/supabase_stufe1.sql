@@ -1008,3 +1008,16 @@ grant execute on function public.list_items(text, timestamptz, uuid, int) to aut
 update public.group_roles set perms = '{"sightings":"approx","kills":"approx"}'::jsonb
  where name = 'Gast' and perms ? 'hunts' or (name = 'Gast' and perms ? 'installations');
 update public.shared_items set data = '{}'::jsonb where jsonb_typeof(data) <> 'object';
+
+-- Anzahl der geteilten Einträge je Kategorie für einen Los-Administrator (für die Maske "Los abgeben")
+create or replace function public.lot_entry_counts(p_lot text)
+returns table (category text, n bigint)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  p_lot := btrim(coalesce(p_lot, ''));
+  if not private.is_lot_admin(p_lot) then raise exception 'Keine Berechtigung'; end if;
+  return query select i.category, count(*) from public.shared_items i
+                where i.lot_id = p_lot and not i.deleted group by i.category;
+end $$;
+revoke execute on function public.lot_entry_counts(text) from public, anon;
+grant execute on function public.lot_entry_counts(text) to authenticated;
