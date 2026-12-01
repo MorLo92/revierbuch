@@ -555,18 +555,18 @@ sub(".gbtn{display:flex;gap:6px;flex-wrap:wrap;width:100%}",
 
 # ---------- Wetter und Wind ----------
 sub("""data-f="name" value="'+esc(d.name)+'" placeholder=""", """data-f="name" value="'+esc(d.name)+'" placeholder=""")  # anchor check
-sub("""autocomplete="off"></label>'+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""", """autocomplete="off"></label>'+(SEATS.indexOf(d.type)>-1?wxSeatField(d):'')+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""")
+sub("""autocomplete="off"></label>'+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""", """autocomplete="off"></label>'+wxSeatField(d)+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""")
 sub("lat:d.lat,lon:d.lon,note:d.note||''}}\n  else{", "lat:d.lat,lon:d.lon,note:d.note||''};var _wd=wxDirVal(d.wind);if(_wd!==undefined&&SEATS.indexOf(d.type)>-1)o.wind=_wd;else if(typeof d.dir==='number'&&_wd===undefined&&SEATS.indexOf(d.type)>-1)o.dir=d.dir}\n  else{")
-sub("kanzelId:d.kanzelId||'',note:d.note||''}}\n    else{coll='kills'", "kanzelId:d.kanzelId||'',note:d.note||''};if(d.wx)o.wx=d.wx}\n    else{coll='kills'")
-sub("tag:(d.tag||'').trim(),note:d.note||''}}\n  }", "tag:(d.tag||'').trim(),note:d.note||''};if(d.wx)o.wx=d.wx}\n  }")
+sub("kanzelId:d.kanzelId||'',note:d.note||''}}\n    else{coll='kills'", "kanzelId:d.kanzelId||'',note:d.note||''};{var _k=wxKeep(d,o);if(_k)o.wx=_k}}\n    else{coll='kills'")
+sub("tag:(d.tag||'').trim(),note:d.note||''}}\n  }", "tag:(d.tag||'').trim(),note:d.note||''};{var _k=wxKeep(d,o);if(_k)o.wx=_k}}\n  }")
 sub("hookNewPost(o,d);closeSheet();toast('Gespeichert');", "hookNewPost(o,d);wxAttach(coll,o);closeSheet();toast('Gespeichert');")
 sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }else if(kind==='sight'){", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('fac',o);\n  }else if(kind==='sight'){")
 sub('<div class="scale" id="scale">', '<button class="windbox" id="windBox" type="button" hidden aria-label="Wind"></button><div class="scale" id="scale">')
-sub(".scale{position:absolute;", ".windbox{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:100px;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 13px/1 var(--font-mono)}.windbox[hidden]{display:none}.scale{position:absolute;")
+sub(".scale{position:absolute;", ".windbox{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:138px;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 13px/1 var(--font-mono)}.windbox[hidden]{display:none}.scale{position:absolute;")
 sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }else{\n    title=o.species;", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('sight',o);\n  }else{\n    title=o.species;")
 sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }\n  openSheet(", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('kill',o);\n  }\n  openSheet(")
 sub("'Breite','Länge','Notiz']];", "'Breite','Länge','Notiz','Wind aus','Wind km/h','Temperatur °C']];")
-sub("k.lon.toFixed(6):''),k.note])});", "k.lon.toFixed(6):''),k.note,k.wx&&k.wx.d!=null?wxDirName(k.wx.d):'',k.wx&&k.wx.w!=null?String(Math.round(k.wx.w)):'',k.wx&&k.wx.t!=null?String(k.wx.t).replace('.',','):''])});")
+sub("k.lon.toFixed(6):''),k.note])});", "k.lon.toFixed(6):''),k.note].concat(wxCsv(k)))});")
 
 sub("$('#pcoord').textContent=v.lat.toFixed(5)+'° N, '+v.lon.toFixed(5)+'° E'}", "$('#pcoord').textContent=v.lat.toFixed(5)+'° N, '+v.lon.toFixed(5)+'° E';wxDrawPlace()}")
 sub("if(it.k==='fac'){badge(s.x,s.y,pal[o.type]||pal.sonst,FAC[o.type]?FAC[o.type].glyph:'·',sel);", "if(it.k==='fac'){wxDrawSeat(o,s,v);badge(s.x,s.y,pal[o.type]||pal.sonst,FAC[o.type]?FAC[o.type].glyph:'·',sel);")
@@ -784,7 +784,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v53';
+const VERSION='v54';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;

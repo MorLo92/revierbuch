@@ -167,3 +167,8 @@ Trage bei der Einrichtung die gewünschte Windrichtung ein, dann bewertet die Ap
 Windwarnung: ¦ Alerte vent : ¦ Wandwarnung: ¦ Wind warning:
 Windwarnung ¦ Alerte vent ¦ Wandwarnung ¦ Wind warning
 Abweichung von der gewünschten Windrichtung ¦ écart par rapport à la direction de vent souhaitée ¦ Ofwäichung vun der gewënschter Wandrichtung ¦ deviation from the preferred wind direction
+Windrichtung auf Karte ¦ Direction du vent sur la carte ¦ Wandrichtung op der Kaart ¦ Wind direction on map
+Wetter konnte nicht geladen werden. Es wird später erneut versucht. ¦ La météo n'a pas pu être chargée. Nouvel essai plus tard. ¦ D'Wieder konnt net gelueden ginn. Et gëtt méi spéit nach eng Kéier probéiert. ¦ Weather could not be loaded. Trying again later.
+Keine Verbindung. ¦ Pas de connexion. ¦ Keng Verbindung. ¦ No connection.
+Kaum Wind ¦ Presque pas de vent ¦ Kaum Wand ¦ Hardly any wind
+Stand der Daten ¦ État des données ¦ Stand vun den Daten ¦ Data age
