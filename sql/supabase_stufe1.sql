@@ -960,9 +960,15 @@ grant execute on function public.release_lot(uuid, text, text[], uuid[], uuid) t
 -- Gäste: nur geprüfte Werte aus einer festen Feldliste (Positivprüfung)
 create or replace function private.guest_data(d jsonb)
 returns jsonb language sql immutable set search_path = '' as $$
-  select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
+  select coalesce(jsonb_object_agg(e.key,
+           case when e.key = 'wx' then
+             (select coalesce(jsonb_object_agg(w.key, w.value), '{}'::jsonb) from jsonb_each(e.value) w
+               where w.key in ('t','w','d','g','p','c','at')
+                 and jsonb_typeof(w.value) = 'number' and (w.value #>> '{}') ~ '^-?[0-9]{1,13}(\.[0-9]{1,3})?$')
+           else e.value end), '{}'::jsonb)
   from jsonb_each(case when jsonb_typeof(d) = 'object' then d else '{}'::jsonb end) e
   where case
+    when e.key = 'wx' then jsonb_typeof(e.value) = 'object'
     when e.key in ('species','sex','age','cls')
       then jsonb_typeof(e.value) = 'string' and (e.value #>> '{}') ~ '^[A-Za-zÄÖÜäöüéèàç ._/-]{1,40}$'
     when e.key in ('count','cm','cf','cu')
