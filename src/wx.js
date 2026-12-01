@@ -31,10 +31,10 @@ function wxRefresh(force){
   var p=wxPosNow();
   if(!force&&WX.d&&Date.now()-WX.d.t<30*60000&&Math.abs(WX.d.lat-p.lat)<0.1&&Math.abs(WX.d.lon-p.lon)<0.1)return Promise.resolve(WX.d);
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(WX.d);
-  var url=WX_CARD+'?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly='+WX_HOURLY+'&forecast_days=2&wind_speed_unit=kmh&timezone=auto';
+  var url=WX_CARD+'?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly='+WX_HOURLY+'&forecast_days=4&wind_speed_unit=kmh&timezone=auto';
   WX.busy=wxFetchJson(url,9000).then(function(j){
     var c=j.current||{},h=j.hourly||{},hr=[],now=Date.now();
-    (h.time||[]).forEach(function(s,i){var ts=new Date(s).getTime();if(isNaN(ts)||ts<now-3600000||hr.length>=26)return;hr.push({ts:ts,t:h.temperature_2m[i],w:h.wind_speed_10m[i],d:h.wind_direction_10m[i],g:h.wind_gusts_10m[i],p:h.precipitation[i],c:h.weather_code[i]})});
+    (h.time||[]).forEach(function(s,i){var ts=new Date(s).getTime();if(isNaN(ts)||ts<now-3600000||hr.length>=72)return;hr.push({ts:ts,t:h.temperature_2m[i],w:h.wind_speed_10m[i],d:h.wind_direction_10m[i],g:h.wind_gusts_10m[i],p:h.precipitation[i],c:h.weather_code[i]})});
     WX.d={t:Date.now(),lat:p.lat,lon:p.lon,cur:{t:c.temperature_2m,a:c.apparent_temperature,p:c.precipitation,c:c.weather_code,w:c.wind_speed_10m,d:c.wind_direction_10m,g:c.wind_gusts_10m},hr:hr};
     wxSave();WX.busy=null;wxAfter();return WX.d;
   },function(){WX.busy=null;wxAfter();return WX.d});
@@ -94,11 +94,62 @@ document.addEventListener('click',function(e){
   var box=$('#wxSheet');box.innerHTML=wxCardHtml();$('#wxClose').onclick=closeSheet;
   $$('#wxSheet [data-wxr]').forEach(function(b){b.onclick=function(){wxRefresh(true).then(function(){box.innerHTML=wxCardHtml()})}});
 });
-/* Hochsitz: Blickrichtung */
-var WX_SEATDIRS=[['','keine Angabe'],['0','Norden'],['45','Nordosten'],['90','Osten'],['135','Südosten'],['180','Süden'],['225','Südwesten'],['270','Westen'],['315','Nordwesten']];
-function wxDirVal(v){if(v===''||v==null)return undefined;var n=parseInt(v,10);return isNaN(n)||n<0||n>359?undefined:n}
+/* Stand: gewünschte Windrichtung (Richtung, aus der der Wind kommen soll) */
+function wxSeatWind(o){return typeof o.wind==='number'?o.wind:(typeof o.dir==='number'?o.dir:undefined)}
+function wxDirVal(v){return typeof v==='number'&&v>=0&&v<360?Math.round(v)%360:undefined}
 function wxSeatField(d){
-  return '<label class="field"><span class="lbl">Blickrichtung (für den Wind-Hinweis)</span><select data-f="dir">'+WX_SEATDIRS.map(function(o){return '<option value="'+o[0]+'"'+(String(d.dir==null?'':d.dir)===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>';
+  var w=wxSeatWind(d),has=typeof w==='number';
+  return '<div class="field"><span class="lbl">Gewünschte Windrichtung</span>'+
+   '<div style="display:flex;align-items:center;gap:10px">'+(has?wxArrow(w,26)+'<span data-noi18n>'+wxDirName(w)+' · '+Math.round(w)+'°</span>':'<span class="hint">keine Angabe</span>')+'</div>'+
+   '<div class="btnrow" style="margin-top:6px"><button class="btn sm" type="button" id="wxPick">Auf Karte eintragen</button>'+(has?'<button class="btn sm" type="button" id="wxClr">Entfernen</button>':'')+'</div>'+
+   '<span class="hint">Der Wind soll von dort kommen, damit er dir ins Gesicht weht.</span></div>';
+}
+/* Abweichung in Grad (0 bis 180) */
+function wxDev(a,b){return Math.abs(((a-b)+540)%360-180)}
+function wxSeatAdvice(w,windFrom,spd){
+  if(typeof w!=='number'||windFrom==null)return null;
+  var dl=wxDev(w,windFrom);
+  if(dl<=45)return {k:'ok',t:'Wind kommt aus der gewünschten Richtung: günstig'};
+  if(dl<=90)return {k:'mid',t:'Wind weicht etwas ab: noch brauchbar'};
+  return {k:'bad',t:'Wind weicht um mehr als 90° ab: das Wild kann dich wittern'};
+}
+function wxPlaceHint(on){var a=$('#placeHint'),b=$('#placeHintW');if(a)a.hidden=!!on;if(b)b.hidden=!on}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('#wxPick,#wxClr');if(!t||!S.form)return;
+  var f=S.form,d=f.d;
+  if(t.id==='wxClr'){delete d.wind;delete d.dir;openForm(f.kind,d,f.edit);return}
+  if(d.lat==null){toast('Bitte zuerst eine Position festlegen.');return}
+  closeSheet();switchTab('map');centerOn(d.lat,d.lon,Math.max(S.view.z,16));
+  /* Fadenkreuz startet 120 m in der bisherigen Windrichtung (oder westlich) */
+  var w0=wxSeatWind(d);if(typeof w0!=='number')w0=270;
+  var br=w0*Math.PI/180,dist=120,dlat=Math.cos(br)*dist/111320,dlon=Math.sin(br)*dist/(111320*Math.cos(d.lat*Math.PI/180));
+  centerOn(d.lat+dlat,d.lon+dlon,Math.max(S.view.z,16));
+  $('#placeTitle').textContent='Gewünschte Windrichtung';wxPlaceHint(true);
+  S.placing={wind:{lat:d.lat,lon:d.lon},ok:function(){
+    var s=toScr(d.lat,d.lon),cx=W/2,cy=H/2,dx=cx-s.x,dy=s.y-cy;
+    if(Math.hypot(dx,dy)<12){toast('Das Fadenkreuz liegt zu nah am Stand.');return}
+    d.wind=Math.round(((Math.atan2(dx,dy)*180/Math.PI)+360)%360);delete d.dir;endPlace();openForm(f.kind,d,f.edit)},
+   no:function(){endPlace();openForm(f.kind,d,f.edit)}};
+  renderAll();
+});
+/* Pfeile auf der Karte: tail dort, woher der Wind kommen soll, Spitze am Stand */
+function wxArrowPath(x0,y0,x1,y1,head){
+  var a=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);
+  ctx.moveTo(x1,y1);ctx.lineTo(x1-head*Math.cos(a-0.5),y1-head*Math.sin(a-0.5));ctx.moveTo(x1,y1);ctx.lineTo(x1-head*Math.cos(a+0.5),y1-head*Math.sin(a+0.5));
+}
+function wxStroke(x0,y0,x1,y1,head){
+  ctx.lineCap='round';ctx.lineJoin='round';
+  [[pal.surface,5],['#1E6FD9',2.4]].forEach(function(st){ctx.strokeStyle=st[0];ctx.lineWidth=st[1];wxArrowPath(x0,y0,x1,y1,head);ctx.stroke()});
+}
+function wxDrawSeat(o,s,v){
+  var w=wxSeatWind(o);if(typeof w!=='number'||v.z<14.5)return;
+  var r=(w*Math.PI)/180,L=40,sx=Math.sin(r),sy=-Math.cos(r),R=16;
+  wxStroke(s.x+sx*(R+L),s.y+sy*(R+L),s.x+sx*R,s.y+sy*R,7);
+}
+function wxDrawPlace(){
+  var p=S.placing;if(!p||!p.wind)return;var s=toScr(p.wind.lat,p.wind.lon),cx=W/2,cy=H/2;
+  if(Math.hypot(cx-s.x,cy-s.y)<12)return;
+  wxStroke(cx,cy,s.x,s.y,10);
 }
 /* Zusatzzeilen in den Detailansichten */
 function wxDetailRows(kind,o){
@@ -106,12 +157,12 @@ function wxDetailRows(kind,o){
   if(kind==='fac'){
     if(typeof SEATS==='undefined'||SEATS.indexOf(o.type)<0)return '';
     var r='';
-    if(typeof o.dir==='number')r+='<dt>Blickrichtung</dt><dd><span data-noi18n>'+wxDirName(o.dir)+'</span></dd>';
+    var sw=wxSeatWind(o);if(typeof sw==='number')r+='<dt>Gewünschte Windrichtung</dt><dd style="display:flex;align-items:center;gap:6px">'+wxArrow(sw,18)+'<span data-noi18n>'+wxDirName(sw)+' · '+Math.round(sw)+'°</span></dd>';
     if(WX.d&&WX.d.cur.w!=null){
       r+='<dt>Wind jetzt</dt><dd style="display:flex;align-items:center;gap:6px">'+wxArrow(WX.d.cur.d,18)+wxWindLine(WX.d.cur.w,WX.d.cur.d,WX.d.cur.g)+'</dd>';
-      var a=wxSeatAdvice(o.dir,WX.d.cur.d);
+      var a=wxSeatAdvice(sw,WX.d.cur.d);
       if(a)r+='<dt>Hinweis</dt><dd><b>'+esc(a.t)+'</b></dd>';
-      else r+='<dt>Hinweis</dt><dd class="hint">Trage bei der Einrichtung die Blickrichtung ein, dann bewertet die App den Wind.</dd>';
+      else r+='<dt>Hinweis</dt><dd class="hint">Trage bei der Einrichtung die gewünschte Windrichtung ein, dann bewertet die App den Wind.</dd>';
     }else r+='<dt>Wind jetzt</dt><dd class="hint">Keine Wetterdaten geladen.</dd>';
     return r;
   }
@@ -152,3 +203,14 @@ document.addEventListener('click',function(e){
 });
 setTimeout(function(){wxRefresh(false)},1500);
 setInterval(function(){if(!document.hidden)wxRefresh(false)},10*60000);
+
+/* Reservierung: Warnung, wenn der vorhergesagte Wind im Zeitraum um mehr als 90° abweicht */
+function wxResCheck(seatId,s,e){
+  if(!wxOn()||!WX.d)return '';
+  var m=typeof findFac==='function'?findFac(seatId):null,w=m?wxSeatWind(m):undefined;if(typeof w!=='number')return '';
+  var hrs=WX.d.hr.filter(function(x){return x.ts+3600000>s.getTime()&&x.ts<=e.getTime()&&x.w>=4&&x.d!=null});
+  if(!hrs.length)return '';
+  var bad=hrs.filter(function(x){return wxDev(w,x.d)>90});if(!bad.length)return '';
+  var worst=bad.reduce(function(a,x){return wxDev(w,x.d)>wxDev(w,a.d)?x:a});
+  return '<span>Windwarnung:</span> <span data-noi18n>'+bad.length+'/'+hrs.length+' h · '+wxDirName(worst.d)+' '+Math.round(worst.w)+' km/h, '+Math.round(wxDev(w,worst.d))+'°</span> <span>Abweichung von der gewünschten Windrichtung</span> <span data-noi18n>('+wxDirName(w)+').</span>';
+}

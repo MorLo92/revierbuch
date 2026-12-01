@@ -556,7 +556,7 @@ sub(".gbtn{display:flex;gap:6px;flex-wrap:wrap;width:100%}",
 # ---------- Wetter und Wind ----------
 sub("""data-f="name" value="'+esc(d.name)+'" placeholder=""", """data-f="name" value="'+esc(d.name)+'" placeholder=""")  # anchor check
 sub("""autocomplete="off"></label>'+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""", """autocomplete="off"></label>'+(SEATS.indexOf(d.type)>-1?wxSeatField(d):'')+posRow(d)+\n    '<label class="field"><span class="lbl">Notiz</span><textarea rows="2" data-f="note">'+esc(d.note)+'</textarea></label>';\n  }else if(kind==='sight')""")
-sub("lat:d.lat,lon:d.lon,note:d.note||''}}\n  else{", "lat:d.lat,lon:d.lon,note:d.note||''};var _wd=wxDirVal(d.dir);if(_wd!==undefined&&SEATS.indexOf(d.type)>-1)o.dir=_wd}\n  else{")
+sub("lat:d.lat,lon:d.lon,note:d.note||''}}\n  else{", "lat:d.lat,lon:d.lon,note:d.note||''};var _wd=wxDirVal(d.wind);if(_wd!==undefined&&SEATS.indexOf(d.type)>-1)o.wind=_wd;else if(typeof d.dir==='number'&&_wd===undefined&&SEATS.indexOf(d.type)>-1)o.dir=d.dir}\n  else{")
 sub("kanzelId:d.kanzelId||'',note:d.note||''}}\n    else{coll='kills'", "kanzelId:d.kanzelId||'',note:d.note||''};if(d.wx)o.wx=d.wx}\n    else{coll='kills'")
 sub("tag:(d.tag||'').trim(),note:d.note||''}}\n  }", "tag:(d.tag||'').trim(),note:d.note||''};if(d.wx)o.wx=d.wx}\n  }")
 sub("hookNewPost(o,d);closeSheet();toast('Gespeichert');", "hookNewPost(o,d);wxAttach(coll,o);closeSheet();toast('Gespeichert');")
@@ -567,6 +567,11 @@ sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }else{\n    title=
 sub("(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'');\n  }\n  openSheet(", "(o.note?'<dt>Notiz</dt><dd>'+esc(o.note)+'</dd>':'')+wxDetailRows('kill',o);\n  }\n  openSheet(")
 sub("'Breite','Länge','Notiz']];", "'Breite','Länge','Notiz','Wind aus','Wind km/h','Temperatur °C']];")
 sub("k.lon.toFixed(6):''),k.note])});", "k.lon.toFixed(6):''),k.note,k.wx&&k.wx.d!=null?wxDirName(k.wx.d):'',k.wx&&k.wx.w!=null?String(Math.round(k.wx.w)):'',k.wx&&k.wx.t!=null?String(k.wx.t).replace('.',','):''])});")
+
+sub("$('#pcoord').textContent=v.lat.toFixed(5)+'° N, '+v.lon.toFixed(5)+'° E'}", "$('#pcoord').textContent=v.lat.toFixed(5)+'° N, '+v.lon.toFixed(5)+'° E';wxDrawPlace()}")
+sub("if(it.k==='fac'){badge(s.x,s.y,pal[o.type]||pal.sonst,FAC[o.type]?FAC[o.type].glyph:'·',sel);", "if(it.k==='fac'){wxDrawSeat(o,s,v);badge(s.x,s.y,pal[o.type]||pal.sonst,FAC[o.type]?FAC[o.type].glyph:'·',sel);")
+sub('<br><span class="hint">Karte verschieben, bis das Fadenkreuz auf dem Ort liegt.</span>', '<br><span class="hint" id="placeHint">Karte verschieben, bis das Fadenkreuz auf dem Ort liegt.</span><span class="hint" id="placeHintW" hidden>Karte verschieben, bis das Fadenkreuz dort liegt, woher der Wind kommen soll. Der Pfeil zeigt die Windrichtung.</span>')
+sub("function endPlace(){S.placing=null;renderAll()}", "function endPlace(){S.placing=null;wxPlaceHint(false);renderAll()}")
 
 # ---------- Drückjagd-Planung ----------
 sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
@@ -779,7 +784,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v52';
+const VERSION='v53';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;

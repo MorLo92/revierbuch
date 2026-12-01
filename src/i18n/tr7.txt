@@ -154,3 +154,16 @@ gefühlt ¦ ressenti ¦ gefillt ¦ feels like
 gerade eben ¦ à l'instant ¦ grad elo ¦ just now
 vor {n} Min. ¦ il y a {n} min ¦ virun {n} Min. ¦ {n} min ago
 Stand {n} ¦ à {n} ¦ Stand {n} ¦ as of {n}
+Gewünschte Windrichtung ¦ Direction de vent souhaitée ¦ Gewënschte Wandrichtung ¦ Preferred wind direction
+Auf Karte eintragen ¦ Placer sur la carte ¦ Op der Kaart androen ¦ Set on map
+Entfernen ¦ Retirer ¦ Ewechhuelen ¦ Remove
+Der Wind soll von dort kommen, damit er dir ins Gesicht weht. ¦ Le vent doit venir de là, pour te souffler au visage. ¦ De Wand soll vun do kommen, sou datt en dir an d'Gesiicht bléist. ¦ The wind should come from there so it blows into your face.
+Karte verschieben, bis das Fadenkreuz dort liegt, woher der Wind kommen soll. Der Pfeil zeigt die Windrichtung. ¦ Déplace la carte jusqu'à ce que le réticule soit là d'où le vent doit venir. La flèche montre la direction du vent. ¦ Réckel d'Kaart, bis d'Fadekräiz do läit, vu wou de Wand soll kommen. De Feil weist d'Wandrichtung. ¦ Move the map until the crosshair is where the wind should come from. The arrow shows the wind direction.
+Das Fadenkreuz liegt zu nah am Stand. ¦ Le réticule est trop près du poste. ¦ D'Fadekräiz läit ze no um Stand. ¦ The crosshair is too close to the stand.
+Wind kommt aus der gewünschten Richtung: günstig ¦ Le vent vient de la direction souhaitée : favorable ¦ Wand kënnt aus der gewënschter Richtung: gënschteg ¦ Wind from the preferred direction: favourable
+Wind weicht etwas ab: noch brauchbar ¦ Le vent dévie un peu : encore utilisable ¦ Wand weicht e bësse of: nach brauchbar ¦ Wind deviates slightly: still usable
+Wind weicht um mehr als 90° ab: das Wild kann dich wittern ¦ Le vent dévie de plus de 90° : le gibier peut te sentir ¦ Wand weicht em méi wéi 90° of: d'Wëld ka dech wittere ¦ Wind deviates by more than 90°: game can scent you
+Trage bei der Einrichtung die gewünschte Windrichtung ein, dann bewertet die App den Wind. ¦ Indique la direction de vent souhaitée dans l'installation, l'app évaluera alors le vent. ¦ Gëff bei der Astellung déi gewënscht Wandrichtung an, da bewäert d'App de Wand. ¦ Enter the preferred wind direction in the facility, then the app rates the wind.
+Windwarnung: ¦ Alerte vent : ¦ Wandwarnung: ¦ Wind warning:
+Windwarnung ¦ Alerte vent ¦ Wandwarnung ¦ Wind warning
+Abweichung von der gewünschten Windrichtung ¦ écart par rapport à la direction de vent souhaitée ¦ Ofwäichung vun der gewënschter Wandrichtung ¦ deviation from the preferred wind direction
