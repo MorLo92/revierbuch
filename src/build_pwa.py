@@ -573,8 +573,18 @@ sub("if(it.k==='fac'){badge(s.x,s.y,pal[o.type]||pal.sonst,FAC[o.type]?FAC[o.typ
 sub('<br><span class="hint">Karte verschieben, bis das Fadenkreuz auf dem Ort liegt.</span>', '<br><span class="hint" id="placeHint">Karte verschieben, bis das Fadenkreuz auf dem Ort liegt.</span><span class="hint" id="placeHintW" hidden>Karte verschieben, bis das Fadenkreuz dort liegt, woher der Wind kommen soll. Der Pfeil zeigt die Windrichtung.</span>')
 sub("function endPlace(){S.placing=null;renderAll()}", "function endPlace(){S.placing=null;wxPlaceHint(false);renderAll()}")
 
+# ---------- Einträge teilen (Stufe 2) ----------
+sub("function items(){\n  var out=[];", "function items(){\n  var out=typeof shMapItems==='function'?shMapItems():[];")
+sub("    var sel=S.sel&&S.sel.id===o.id;\n", "    var sel=S.sel&&S.sel.id===o.id;\n    if(o.shared)shRing(s.x,s.y,o);\n")
+sub("(demo?'':'<button class=\"btn\" id=\"d-edit\" type=\"button\">Bearbeiten</button>", "(demo||o.shared?'':'<button class=\"btn\" id=\"d-edit\" type=\"button\">Bearbeiten</button>")
+sub("(SEATS.indexOf(o.type)>-1?'<dt>Abschüsse</dt>", "(SEATS.indexOf(o.type)>-1&&!o.shared?'<dt>Abschüsse</dt>")
+sub("  var b=$('#f-save');b.disabled=true;\n", "  if(d.sid){o.sid=d.sid;o.shl=d.shl}if(d.sh!==undefined)o.sh=d.sh===true;else if(!f.edit&&shOn())o.sh=shDefault();\n  var b=$('#f-save');b.disabled=true;\n")
+sub("hookNewPost(o,d);wxAttach(coll,o);closeSheet();", "hookNewPost(o,d);wxAttach(coll,o);shAfterSave(coll,o);closeSheet();")
+sub("openSheet('<h2>'+(isEdit?title+' bearbeiten':'Neu: '+title)+'</h2>'+body+", "openSheet('<h2>'+(isEdit?title+' bearbeiten':'Neu: '+title)+'</h2>'+body+shFormHtml(kind,d)+")
+sub("guard(Store.del(coll,d.id),'Löschen fehlgeschlagen').then(", "(shOnDelete(coll,d.id),guard(Store.del(coll,d.id),'Löschen fehlgeschlagen')).then(")
+
 # ---------- Drückjagd-Planung ----------
-sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
+sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('share.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
 sub(".tabs{display:grid;grid-template-columns:repeat(4,1fr);", ".tabs{display:grid;grid-template-columns:repeat(5,1fr);")
 sub(".pick input{width:22px;height:22px;flex:none}", ".pick input{width:22px;height:22px;flex:none}\n.tabs button{letter-spacing:.03em!important;padding-inline:2px!important}")
 sub('<section class="view" id="viewStats" hidden>', '<section class="view" id="viewHunt" hidden><div class="pad gx" id="huntBody"></div></section>\n    <section class="view" id="viewStats" hidden>')
@@ -602,7 +612,7 @@ sub("o.photos=(d.photos||[]).slice();o.group=(d.group||'').trim();", "o.photos=(
 sub("'<dt>Art</dt><dd>'+esc(FAC[o.type].label)+'</dd>", "'<dt>Art</dt><dd>'+esc(FAC[o.type].label)+(o.sub?' ('+esc(SUBK[o.sub].toLowerCase())+')':'')+'</dd>")
 sub("FAC[o.type]?FAC[o.type].glyph:'·',sel);", "kGlyph(o),sel);if(resNow()[o.id])resDot(s.x,s.y);")
 sub("+'\">'+FAC[o.type].glyph+'</span>'", "+'\">'+kGlyph(o)+'</span>'")
-sub("  return h}\nfunction bindExtra", "  if(kind==='fac'&&!o.demo&&(o.type==='kanzel'||o.type==='bock'))h+=seatResHtml(o);\n  return h}\nfunction bindExtra")
+sub("  return h}\nfunction bindExtra", "  if(kind==='fac'&&!o.demo&&!o.shared&&(o.type==='kanzel'||o.type==='bock'))h+=seatResHtml(o);\n  return h}\nfunction bindExtra")
 sub("function bindExtra(kind,o){var g=$('#d-grp');", "function bindExtra(kind,o){bindSeatRes(kind,o);var g=$('#d-grp');")
 
 
@@ -784,7 +794,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v54';
+const VERSION='v56';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;

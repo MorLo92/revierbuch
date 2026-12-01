@@ -9,7 +9,7 @@ var ACC_LVL={none:'Nichts',approx:'Ungefähr',read:'Lesen',write:'Schreiben'};
 var ACC_GAST={sightings:'approx',kills:'approx'};
 
 (function(){try{var j=JSON.parse(localStorage.getItem('revierbuch.sess')||'null');if(j&&j.refresh)ACC.sess=j;ACC.name=localStorage.getItem('revierbuch.accname')||''}catch(e){}})();
-function accSaveSess(){try{if(ACC.sess)localStorage.setItem('revierbuch.sess',JSON.stringify(ACC.sess));else{localStorage.removeItem('revierbuch.sess');localStorage.removeItem('revierbuch.accname')}}catch(e){}}
+function accSaveSess(){try{if(ACC.sess)localStorage.setItem('revierbuch.sess',JSON.stringify(ACC.sess));else{localStorage.removeItem('revierbuch.sess');localStorage.removeItem('revierbuch.accname');if(typeof shClear==='function')shClear()}}catch(e){}}
 function accSetSess(r){ACC.sess={access:r.access_token,refresh:r.refresh_token,exp:Date.now()+(r.expires_in||3600)*1000-30000,uid:r.user&&r.user.id,email:r.user&&r.user.email};accSaveSess()}
 function accMsg(e){
   var m=(e&&e.message)||'';
@@ -126,10 +126,10 @@ function accLoadGroups(){
   return sbq('group_members?select=group_id,is_admin,role_id&user_id=eq.'+uid).then(function(ms){
     if(!ms.length){ACC.groups=[];return}
     var ids=ms.map(function(m){return m.group_id});
-    return Promise.all([sbq('groups?select=id,name&id='+inList(ids)),sbq('group_roles?select=id,group_id,name&group_id='+inList(ids)),sbq('group_lots?select=group_id,lot_id,approved&group_id='+inList(ids))]).then(function(r){
+    return Promise.all([sbq('groups?select=id,name&id='+inList(ids)),sbq('group_roles?select=id,group_id,name,perms&group_id='+inList(ids)),sbq('group_lots?select=group_id,lot_id,approved&group_id='+inList(ids))]).then(function(r){
       ACC.groups=ms.map(function(m){
         var g=r[0].filter(function(x){return x.id===m.group_id})[0]||{name:'?'},ro=r[1].filter(function(x){return x.id===m.role_id})[0];
-        return {id:m.group_id,name:g.name,admin:m.is_admin,role:m.is_admin?'Administrator':(ro?ro.name:'ohne Rolle'),lots:r[2].filter(function(x){return x.group_id===m.group_id})};
+        return {id:m.group_id,name:g.name,admin:m.is_admin,role:m.is_admin?'Administrator':(ro?ro.name:'ohne Rolle'),perms:(ro&&ro.perms)||{},lots:r[2].filter(function(x){return x.group_id===m.group_id})};
       }).sort(function(a,b){return a.name.localeCompare(b.name,'de')});
     });
   });

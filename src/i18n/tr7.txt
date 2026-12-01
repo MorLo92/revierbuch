@@ -172,3 +172,24 @@ Wetter konnte nicht geladen werden. Es wird später erneut versucht. ¦ La mét�
 Keine Verbindung. ¦ Pas de connexion. ¦ Keng Verbindung. ¦ No connection.
 Kaum Wind ¦ Presque pas de vent ¦ Kaum Wand ¦ Hardly any wind
 Stand der Daten ¦ État des données ¦ Stand vun den Daten ¦ Data age
+In Gruppe teilen ¦ Partager avec le groupe ¦ An der Grupp deelen ¦ Share with group
+Mitglieder sehen den Eintrag je nach ihrer Rolle. Gäste sehen nur die ungefähre Position und wenige Angaben. ¦ Les membres voient l'entrée selon leur rôle. Les invités ne voient que la position approximative et peu de détails. ¦ D'Memberen gesinn den Androung jee no hirer Roll. Gäscht gesinn nëmmen déi ongeféier Positioun a wéineg Angaben. ¦ Members see the entry according to their role. Guests see only the approximate position and few details.
+Geteilte Einträge ¦ Entrées partagées ¦ Gedeelten Androungen ¦ Shared entries
+Sobald ein Los deiner Gruppe freigegeben ist, kannst du hier Einträge teilen. ¦ Dès qu'un lot de ton groupe est validé, tu peux partager ici des entrées. ¦ Soubal e Los vun denger Grupp fräigi ass, kanns du hei Androungen deelen. ¦ Once a lot of your group is approved, you can share entries here.
+Einträge anderer Mitglieder ¦ entrées d'autres membres ¦ Androunge vun anere Memberen ¦ entries from other members
+Stand ¦ état ¦ Stand ¦ as of
+Änderungen warten auf Verbindung ¦ modifications en attente de connexion ¦ Ännerunge waarden op Verbindung ¦ changes waiting for connection
+Jetzt abgleichen ¦ Synchroniser maintenant ¦ Elo ofgläichen ¦ Sync now
+Bestehende Einträge teilen ¦ Partager les entrées existantes ¦ Bestoend Androungen deelen ¦ Share existing entries
+Wirklich alle teilen? ¦ Vraiment tout partager ? ¦ Wierklech all deelen? ¦ Really share all?
+Neue Einträge automatisch teilen: an ¦ Partager automatiquement les nouvelles entrées : oui ¦ Nei Androungen automatesch deelen: un ¦ Share new entries automatically: on
+Neue Einträge automatisch teilen: aus ¦ Partager automatiquement les nouvelles entrées : non ¦ Nei Androungen automatesch deelen: aus ¦ Share new entries automatically: off
+Einträge gehören dem Los: sie bleiben, wenn du die Gruppe verlässt. ¦ Les entrées appartiennent au lot : elles restent quand tu quittes le groupe. ¦ Androunge gehéieren dem Los: si bleiwen, wann du d'Grupp verléiss. ¦ Entries belong to the lot: they stay when you leave the group.
+Abgleich nicht möglich. ¦ Synchronisation impossible. ¦ Ofgläich net méiglech. ¦ Sync not possible.
+Nichts zu teilen. ¦ Rien à partager. ¦ Näischt ze deelen. ¦ Nothing to share.
+{n} Eintrag wird geteilt ¦ {n} entrée est partagée ¦ {n} Androung gëtt gedeelt ¦ {n} entry is being shared
+{n} Einträge werden geteilt ¦ {n} entrées sont partagées ¦ {n} Androunge ginn gedeelt ¦ {n} entries are being shared
+Eingetragen von ¦ Saisi par ¦ Agedron vum ¦ Entered by
+ungefähr (Gastansicht) ¦ approximative (vue invité) ¦ ongeféier (Gaschtsiicht) ¦ approximate (guest view)
+Geteilt ¦ Partagé ¦ Gedeelt ¦ Shared
+In Gruppe geteilt, Los ¦ Partagé avec le groupe, lot ¦ An der Grupp gedeelt, Los ¦ Shared with group, lot

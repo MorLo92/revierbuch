@@ -24,7 +24,7 @@ function renderGroups(){
     return '<div class="lotrow" style="flex-wrap:wrap"><span style="flex:1;min-width:140px"><b>'+esc(g.name)+'</b><br><small>'+esc(g.role)+' · '+g.lots.length+' Los'+(g.lots.length===1?'':'e')+'</small></span><button class="btn sm" type="button" data-gtab="group" data-v="'+esc(g.id)+'">Öffnen</button></div>';
   }).join('')+'</div>':'<p class="hint">Du bist noch in keiner Gruppe.</p>';
   h+='<div class="btnrow" style="margin-top:8px"><button class="btn primary" type="button" data-gtab="new">+ Gruppe erstellen</button><button class="btn" type="button" data-gtab="join">Einladung einlösen</button></div></div>';
-  el.innerHTML=h;
+  el.innerHTML=h+(typeof shCardHtml==='function'?shCardHtml():'');
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('#groupsBody [data-gtab]');if(!b)return;

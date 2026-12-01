@@ -160,7 +160,8 @@ function wxDrawPlace(){
   ctx.beginPath();ctx.arc(s.x,s.y,8,0,7);ctx.fillStyle=pal.surface;ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle=pal.ink;ctx.stroke();
 }
 /* Zusatzzeilen in den Detailansichten */
-function wxDetailRows(kind,o){
+function wxDetailRows(kind,o){return wxDetailRows0(kind,o)+(typeof shDetailRows==='function'?shDetailRows(kind,o):'')}
+function wxDetailRows0(kind,o){
   if(kind!=='fac'&&!(o&&o.wx))return '';
   if(kind==='fac'&&!wxOn())return '';
   if(kind==='fac'){
@@ -206,7 +207,7 @@ function wxAttach(coll,o){
   wxAt(o.lat,o.lon,ts).then(function(w){
     if(!w||!wxOn())return;
     var cur=G(coll).filter(function(x){return x.id===o.id})[0];if(!cur||cur.ts!==o.ts||cur.lat!==o.lat||cur.lon!==o.lon)return;
-    var n=clone(cur);n.wx=w;return Store.put(coll,n,true);
+    var n=clone(cur);n.wx=w;return Store.put(coll,n,true).then(function(){if(typeof shAfterSave==='function')shAfterSave(coll,n)});
   }).catch(function(){});
 }
 /* Fehlende Wetterdaten nachholen (beim Start und wenn die Verbindung zurückkommt), höchstens 4 je Durchgang */
