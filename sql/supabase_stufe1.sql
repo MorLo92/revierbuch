@@ -1021,3 +1021,12 @@ begin
 end $$;
 revoke execute on function public.lot_entry_counts(text) from public, anon;
 grant execute on function public.lot_entry_counts(text) to authenticated;
+
+-- Nicht benötigte Tabellenrechte ausdrücklich entziehen (Supabase vergibt neuen Tabellen standardmäßig alles;
+-- die Zeilenregeln würden diese Zugriffe ohnehin abweisen, das ist nur eine zweite Schutzschicht)
+revoke update, delete on public.consents from authenticated;
+revoke insert, update on public.group_lots from authenticated;
+revoke insert on public.group_members from authenticated;
+revoke insert on public.groups from authenticated;
+revoke insert, delete on public.profiles from authenticated;
+revoke delete on public.shared_items from authenticated;
