@@ -586,6 +586,26 @@ sub("  del:function(coll,id){var _o=", "  del:function(coll,id){try{shOnDelete(c
 sub("  $('#f-poshint').textContent=h;\n}", "  $('#f-poshint').textContent=h;try{shFormUpd()}catch(e){}\n}")
 sub("function importBackup(j){", "function importBackup(j){\n  ['markers','sightings','kills'].forEach(function(c){if(j&&Array.isArray(j[c]))j[c].forEach(function(o){if(o&&typeof o==='object'){delete o.sid;delete o.shl;delete o.sh}})});")
 
+# ---------- Optimierung v59: Härtung, Zurück-Taste, Ruhe, Schriften ----------
+sub('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n', '')
+import re as _re
+src = _re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>\n', '', src, count=1)
+assert 'fonts.googleapis' not in src
+sub("loadLocal:function(){VER++;try{var j=JSON.parse(localStorage.getItem(LS)||'null');", "loadLocal:function(){VER++;try{var j=hsParse();")
+sub("  saveLocal:function(){VER++;try{", "  saveLocal:function(){VER++;if(this.nosave){this.pend=true;return}try{")
+sub("  S.lsFail=false;\n  ['markers','sightings','kills','lots']", "  S.lsFail=false;Store.nosave=true;\n  ['markers','sightings','kills','lots']")
+sub("  seq.then(function(){return st?Store.setting(st):null}).then(function(){\n    renderAll();", "  seq.then(function(){return st?Store.setting(st):null}).then(function(){\n    Store.nosave=false;Store.saveLocal();renderAll();")
+sub("}).catch(function(e){toast('Einlesen fehlgeschlagen ('", "}).catch(function(e){Store.nosave=false;try{Store.saveLocal()}catch(x){}toast('Einlesen fehlgeschlagen ('")
+sub("if(o&&typeof o==='object'&&typeof o.id==='string'&&o.id&&chk[c](o)){seq=", "if(o&&typeof o==='object'&&typeof o.id==='string'&&o.id&&(c==='lots'||hsClean(o))&&chk[c](o)){seq=")
+sub("function openSheet(html){", "function openSheet(html){hsOpen();")
+sub("function closeSheet(){phCleanup();", "function closeSheet(){hsClose();phCleanup();")
+sub("$('#ov').addEventListener('click',function(){if(Date.now()<(S.ovBlock||0))return;closeSheet()});", "$('#ov').addEventListener('click',function(){if(Date.now()<(S.ovBlock||0))return;if(!hsOvOk())return;closeSheet()});")
+sub("    else{coll='kills';o={id:d.id,species:d.species,sex:d.sex,age:d.age,weight:", "    else{if(d.weight!=null&&d.weight!==''&&(isNaN(d.weight)||d.weight<=0||d.weight>1000)){toast('Das Gewicht muss zwischen 0 und 1000 kg liegen.');return}coll='kills';o={id:d.id,species:d.species,sex:d.sex,age:d.age,weight:")
+sub("function loop(){if(dirty)draw();requestAnimationFrame(loop)}", "function loop(){if(dirty)draw();if(document.hidden||(!dirty&&performance.now()-lastAct>3000&&!S.rec&&!S.guide))setTimeout(function(){requestAnimationFrame(loop)},200);else requestAnimationFrame(loop)}")
+sub("function loop(){", open('harden.js',encoding='utf8').read() + "function loop(){", )
+sub("#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));", "#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));")
+sub("</style>", "#sheetBody>.btnrow:has(#f-save){position:sticky;bottom:-1px;background:var(--surface,var(--bg));padding:10px 0 4px;z-index:2}\n</style>")
+
 # ---------- Drückjagd-Planung ----------
 sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('share.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('intro.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
 sub(".tabs{display:grid;grid-template-columns:repeat(4,1fr);", ".tabs{display:grid;grid-template-columns:repeat(5,1fr);")
@@ -747,7 +767,6 @@ sub("var inp=$('#f-phin'),add=$('#f-phadd');add.onclick=function(){inp.click()};
 # ---------- Neues Design (flach, Charter + Inter, Hell und Dunkel) ----------
 _dsg=open('fonts.css',encoding='utf8').read()+open('design.css',encoding='utf8').read()
 sub('</style>', '</style>\n<style id="design">'+_dsg+'</style>\n<script>try{var _t=localStorage.getItem("revierbuch.theme");if(_t==="light"||_t==="dark")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>')
-sub('family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono','family=IBM+Plex+Mono')
 
 # Sprachen
 src = src.replace("'de-LU'", 'LOC')
@@ -797,7 +816,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v58';
+const VERSION='v59';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;
@@ -835,6 +854,8 @@ async function swr(req, name) {
 
 async function page(req) {
   const cache = await caches.open(SHELL);
+  const hit = await cache.match('index.html');
+  if (hit) { fetch('index.html', { cache: 'no-cache' }).then(r => { if (r && r.ok) cache.put('index.html', r); }).catch(() => {}); return hit; }
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
     const res = await fetch('index.html', { cache: 'no-cache', signal: ctl.signal });

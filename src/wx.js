@@ -58,7 +58,7 @@ function wxAge(){if(!WX.d)return '';var m=Math.round((Date.now()-WX.d.t)/60000);
 function wxAgeHtml(){var a=wxAge();return /\d/.test(a)?'<span>'+a+'</span>':'<span>'+a+'</span>'}
 function wxWindLine(w,d,g){
   if(w==null||d==null)return '';
-  return '<span data-noi18n>'+wxDirName(d)+' · '+Math.round(w)+' km/h'+'</span>'+(g!=null&&g-w>=8?'<span data-noi18n> · </span><span>Böen</span> <span data-noi18n>'+Math.round(g)+'</span>':'');
+  return '<span data-noi18n>'+wxDirName(d)+' · '+Math.round(w)+' km/h'+'</span>'+(g!=null&&g-w>=8?'<span data-noi18n> · </span><span>Böen</span> <span data-noi18n>'+Math.round(g)+' km/h</span>':'');
 }
 /* Bewertung für einen Sitz mit Blickrichtung: Wind von vorn ist günstig */
 function wxSeatAdvice(dirSeat,windFrom){

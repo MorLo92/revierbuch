@@ -1,5 +1,5 @@
 /* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v58';
+const VERSION='v59';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;
@@ -37,6 +37,8 @@ async function swr(req, name) {
 
 async function page(req) {
   const cache = await caches.open(SHELL);
+  const hit = await cache.match('index.html');
+  if (hit) { fetch('index.html', { cache: 'no-cache' }).then(r => { if (r && r.ok) cache.put('index.html', r); }).catch(() => {}); return hit; }
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
     const res = await fetch('index.html', { cache: 'no-cache', signal: ctl.signal });

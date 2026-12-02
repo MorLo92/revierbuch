@@ -21,7 +21,7 @@ function lotPlanData(kills){
     lots.push({no:n,revier:r[0],ccr:r[1],ha:b&&b.ha||0,b:b,soll:r.slice(2,11),max:r.slice(11,14),adj:PLAN_CATS.map(function(_,i){return ad[i]||0}),ist:PLAN_CATS.map(function(_,i){return ad[i]||0})});
   });
   kills.forEach(function(k){
-    var d=String(k.ts).slice(0,10);if(d<PLAN_PER.from||d>PLAN_PER.to)return;
+    var d=hsLocalDate(k.ts);if(d<PLAN_PER.from||d>PLAN_PER.to)return;
     var c=planCatOf(k);if(c<0){unk++;return}
     var hit=null;
     if(k.lat!=null&&k.lon!=null){var wx=mx(k.lon,0),wy=my(k.lat,0);hit=lots.filter(function(l){var b=l.b;return b&&wx>=b.bw[0]&&wx<=b.bw[2]&&wy>=b.bw[1]&&wy<=b.bw[3]&&b.W.some(function(p){return inPolyW(wx,wy,p)})})[0]}

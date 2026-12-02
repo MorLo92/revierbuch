@@ -147,8 +147,7 @@ function accHome(){
    '<div class="btnrow"><input type="text" id="ac-code" placeholder="Einladungscode" autocomplete="off" autocapitalize="none" style="flex:1;min-width:140px"><button class="btn" type="button" data-acc="join">Beitreten</button></div>'+
    '<p class="warnbox" id="ac-msg" hidden></p>'+
    '<div class="btnrow" style="margin-top:16px"><button class="btn" type="button" data-acc="logout">Abmelden</button><button class="btn" type="button" data-acc="close">Schließen</button></div>'+
-   '<div class="btnrow"><button class="btn sm danger" type="button" data-acc="delaccount">Konto löschen</button></div><p class="hint">Beim Löschen deines Kontos bleiben geteilte Einträge im Los.</p>'+
-   '<p class="hint">Geteilt wird noch nichts. Zuerst richten wir Gruppen, Lose und Rollen ein.</p>');
+   '<div class="btnrow"><button class="btn sm danger" type="button" data-acc="delaccount">Konto löschen</button></div><p class="hint">Beim Löschen deines Kontos bleiben geteilte Einträge im Los.</p>');
 }
 function accNewGroup(){
   var mine=(D.settings.myLots||[]).slice().sort(function(a,b){return a-b});
