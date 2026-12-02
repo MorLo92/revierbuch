@@ -54,7 +54,7 @@ function wxArrow(deg,size){
   return '<svg class="wxar" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+Math.round((deg||0)%360)+'deg);flex:none"><path d="M12 3v17M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function wxHm(ts){var d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function wxAge(){if(!WX.d)return '';var m=Math.round((Date.now()-WX.d.t)/60000);return m<2?'gerade eben':m<60?('vor '+m+' Min.'):('Stand '+wxHm(WX.d.t))}
+function wxAge(){if(!WX.d)return '';var m=Math.round((Date.now()-WX.d.t)/60000);return m<2?'gerade eben':m<60?('vor '+m+' Min.'):(m<720?'Stand '+wxHm(WX.d.t):'Stand '+new Date(WX.d.t).toLocaleDateString('de-LU',{day:'2-digit',month:'2-digit'})+' '+wxHm(WX.d.t))}
 function wxAgeHtml(){var a=wxAge();return /\d/.test(a)?'<span>'+a+'</span>':'<span>'+a+'</span>'}
 function wxWindLine(w,d,g){
   if(w==null||d==null)return '';
@@ -170,7 +170,7 @@ function wxDetailRows0(kind,o){
     var sw=wxSeatWind(o);if(typeof sw==='number')r+='<dt>Gewünschte Windrichtung</dt><dd style="display:flex;align-items:center;gap:6px">'+wxArrow(sw,18)+'<span data-noi18n>'+wxDirName(sw)+' · '+Math.round(sw)+'°</span></dd>';
     if(WX.d&&WX.d.cur.w!=null){
       r+='<dt>Wind jetzt</dt><dd style="display:flex;align-items:center;gap:6px">'+wxArrow(WX.d.cur.d,18)+wxWindLine(WX.d.cur.w,WX.d.cur.d,WX.d.cur.g)+'</dd>';
-      var a=WX.d.cur.w<4?{t:'Kaum Wind'}:wxSeatAdvice(sw,WX.d.cur.d);
+      var a=Date.now()-WX.d.t>6*3600e3?{t:'Wetterdaten veraltet'}:WX.d.cur.w<4?{t:'Kaum Wind'}:wxSeatAdvice(sw,WX.d.cur.d);
       if(Date.now()-WX.d.t>90*60000)r+='<dt>Stand der Daten</dt><dd>'+wxAgeHtml()+'</dd>';
       if(a)r+='<dt>Hinweis</dt><dd><b>'+esc(a.t)+'</b></dd>';
       else r+='<dt>Hinweis</dt><dd class="hint">Trage bei der Einrichtung die gewünschte Windrichtung ein, dann bewertet die App den Wind.</dd>';

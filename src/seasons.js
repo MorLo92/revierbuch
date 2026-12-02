@@ -56,11 +56,11 @@ function jzIdsFor(k){
 function jzKillCheck(k){
   var ids=jzIdsFor(k);if(!ids.length)return null;
   var date=String(k.tsl||k.ts||'').slice(0,10);if(date.length<10)return null;
-  var es=ids.map(jzById),op=es.filter(function(e){return jzOpen(e,date)}),dt=jzDate(date).toLocaleDateString('de-LU'),out=date<'2026-04-01'||date>'2027-03-31'?' (nach Tabelle '+JZ_YEAR+', andere Jahre können abweichen)':'';
-  if(!op.length){var e=es[0];return {level:'closed',msg:'Schonzeit: '+e.name+' ist am '+dt+' laut Jagdzeitentabelle geschlossen. Jagdzeit: '+jzPeriods(e)+out}}
+  var es=ids.map(jzById),op=es.filter(function(e){return jzOpen(e,date)}),dt=jzDate(date).toLocaleDateString('de-LU'),T=function(x){var r=typeof trStr==='function'?trStr(x):null;return r==null?x:r},out=date<'2026-04-01'||date>'2027-03-31'?' ('+T('nach Tabelle')+' '+JZ_YEAR+', '+T('andere Jahre können abweichen')+')':'';
+  if(!op.length){var e=es[0];return {level:'closed',msg:T('Schonzeit:')+' '+e.name+' '+T('ist am')+' '+dt+' '+T('laut Jagdzeitentabelle geschlossen. Jagdzeit:')+' '+jzPeriods(e)+out}}
   var msg=[],e1=op[0];
-  if(op.some(function(e){return e.fn.indexOf(3)>-1}))msg.push('Meldepflicht: Abschuss innerhalb von 12 Stunden an die Naturverwaltung melden (621 280 000 oder gibier@anf.etat.lu).');
-  if(op.some(function(e){return e.fn.indexOf(4)>-1})&&(date<'2026-10-17'||date>'2027-01-31'))msg.push('Zu dieser Zeit nur Pirsch oder Ansitz erlaubt.');
+  if(op.some(function(e){return e.fn.indexOf(3)>-1}))msg.push(T('Meldepflicht: Abschuss innerhalb von 12 Stunden an die Naturverwaltung melden (621 280 000 oder gibier@anf.etat.lu).'));
+  if(op.some(function(e){return e.fn.indexOf(4)>-1})&&(date<'2026-10-17'||date>'2027-01-31'))msg.push(T('Zu dieser Zeit nur Pirsch oder Ansitz erlaubt.'));
   return {level:msg.length?'info':'ok',msg:msg.join(' ')+out}
 }
 function seasonCheck(){
@@ -73,7 +73,7 @@ function seasonCheck(){
 function jzCardHtml(){
   var today=toLocalInput().slice(0,10),op=[],cl=[];
   jzShown().forEach(function(e){var s=jzStatus(e,today);(s.open?op:cl).push({e:e,s:s})});
-  function item(x){var t=x.s.always?'':x.s.open?' · bis '+jzShort(x.s.change):' · ab '+jzShort(x.s.change);return '<span style="white-space:nowrap">'+esc(x.e.name.replace(/^Rotwild · |^Rehwild · /,function(m){return m}))+'<small class="hint">'+t+'</small></span>'}
+  function item(x){var t=x.s.always?'':x.s.open?' · bis '+jzShort(x.s.change):' · ab '+jzShort(x.s.change);return '<span style="max-width:100%;overflow-wrap:anywhere">'+esc(x.e.name.replace(/^Rotwild · |^Rehwild · /,function(m){return m}))+'<small class="hint">'+t+'</small></span>'}
   return '<div class="card"><h2 class="sec">Jagdzeiten heute</h2>'+
     (op.length+cl.length?'':'<p class="hint">Keine Wildart ausgewählt.</p>')+'<p class="lbl" style="margin:0 0 4px;color:#4a7a3a">Offen ('+op.length+')</p><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:10px">'+op.map(item).join('')+'</div>'+
     '<p class="lbl" style="margin:0 0 4px;color:#b04a48">Geschlossen ('+cl.length+')</p><div style="display:flex;flex-wrap:wrap;gap:4px 14px">'+cl.map(item).join('')+'</div>'+

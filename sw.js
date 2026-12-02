@@ -1,5 +1,5 @@
 /* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v60';
+const VERSION='v61';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;
@@ -38,12 +38,12 @@ async function swr(req, name) {
 async function page(req) {
   const cache = await caches.open(SHELL);
   const hit = await cache.match('index.html');
-  if (hit) { fetch('index.html', { cache: 'no-cache' }).then(r => { if (r && r.ok) cache.put('index.html', r); }).catch(() => {}); return hit; }
+  if (hit) { fetch('index.html', { cache: 'no-cache' }).then(async r => { if (r && r.ok && !r.redirected) { const tx = await r.text(); if (tx.indexOf('id="app"') > -1 && tx.indexOf('Revierbuch') > -1) cache.put('index.html', new Response(tx, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); } }).catch(() => {}); return hit; }
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
     const res = await fetch('index.html', { cache: 'no-cache', signal: ctl.signal });
     clearTimeout(t);
-    if (res && res.ok) { cache.put('index.html', res.clone()); return res; }
+    if (res && res.ok && !res.redirected) { const tx = await res.clone().text(); if (tx.indexOf('id="app"') > -1 && tx.indexOf('Revierbuch') > -1) { cache.put('index.html', new Response(tx, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); return res; } }
   } catch (_) {}
   return (await cache.match('index.html')) || fetch(req);
 }

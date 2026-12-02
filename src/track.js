@@ -24,7 +24,7 @@ function trkStart(){
 }
 function trkPoint(){
   var r=S.rec;if(!r||!S.gps||S.gps.acc>40)return;var p=S.gps,L=r.pts[r.pts.length-1];
-  if(L){var d=distM(L[0],L[1],p.lat,p.lon);if(d<6)return;r.dist+=d}
+  if(L){var d=distM(L[0],L[1],p.lat,p.lon);if(d<Math.max(6,p.acc/2))return;r.dist+=d}
   r.pts.push([+p.lat.toFixed(5),+p.lon.toFixed(5),Math.round(p.t/1000)]);dirty=true;
   if(r.pts.length<3||r.pts.length%3===0)trkSaveRec();renderLayers();
 }

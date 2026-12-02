@@ -2,7 +2,7 @@
 var SB={url:'https://vwcfcuwnevbgqeggkfgo.supabase.co',key:'sb_publishable_0ZAiISZ7mC8T6krAQwYi5g_FRbvKhF5'};
 var ACC={sess:null,name:'',groups:null,cur:null,gen:0};
 var _accCs=closeSheet;closeSheet=function(){ACC.gen++;_accCs.apply(this,arguments);try{if(S.tab==='groups'&&typeof GTAB!=='undefined'){GTAB.t=0;renderGroups()}}catch(_){}};
-var PRIV_VER='1',PRIV_CONTACT={name:'',mail:''};
+var PRIV_VER='2',PRIV_CONTACT={name:'',mail:''};
 var ACC_CAT=[['installations','Einrichtungen'],['reservations','Reservierungen'],['kills','Abschüsse'],['sightings','Sichtungen'],['hunts','Drückjagden'],['plan','Abschussplan'],['parcels','Flächen'],['damages','Wildschäden'],['tracks','Tracks'],['photos','Fotos']];
 var ACC_APPROX=['kills','sightings'];
 var ACC_LVL={none:'Nichts',approx:'Ungefähr',read:'Lesen',write:'Schreiben'};
@@ -72,7 +72,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-accopen
 function accShell(title,body){openSheet('<h2>'+esc(title)+'</h2>'+body)}
 function accLoading(t){accShell(t||'Konto','<p class="hint">Lade …</p>')}
 function accErrView(e,back){
-  accShell('Fehler','<p class="warnbox">'+esc(accMsg(e))+'</p><div class="btnrow"><button class="btn primary" type="button" data-acc="'+(ACC.sess?(back||'home'):'home')+'">'+(ACC.sess?'Noch einmal':'Neu anmelden')+'</button><button class="btn" type="button" data-acc="close">Schließen</button></div>');
+  accShell('Fehler','<p class="warnbox">'+esc(accMsg(e))+'</p><div class="btnrow"><button class="btn primary" type="button" data-acc="'+(ACC.sess?(back||'home'):'home')+'">'+(ACC.sess?'Noch einmal':'Neu anmelden')+'</button>'+(ACC.sess?'<button class="btn" type="button" data-acc="logout">Abmelden</button>':'')+'<button class="btn" type="button" data-acc="close">Schließen</button></div>');
 }
 function accSheet(){
   if(!ACC.sess){accAuthView('login');return}
@@ -95,7 +95,7 @@ function accNote(t,bad){var n=$('#ac-msg');if(!n)return;n.hidden=!t;n.textConten
 
 var PRIV_HTML=function(){
   var who=(PRIV_CONTACT.name||PRIV_CONTACT.mail)?esc(PRIV_CONTACT.name)+(PRIV_CONTACT.mail?', '+esc(PRIV_CONTACT.mail):''):'[Name und Kontakt-E-Mail der verantwortlichen Person – noch einzutragen]';
-  return '<h3>1. Wer ist verantwortlich?</h3><p>'+who+'. Diese App ist ein privates Hilfsmittel zur Verwaltung von Jagdrevieren.</p>'+
+  return '<h3>1. Wer ist verantwortlich?</h3><p>'+'<span>'+who+'</span>. <span>Diese App ist ein privates Hilfsmittel zur Verwaltung von Jagdrevieren.</span></p>'+
   '<h3>2. Welche Daten werden verarbeitet?</h3><p>Nur wenn du ein Konto anlegst: E-Mail-Adresse, Anzeigename, Passwort (nur als Prüfwert gespeichert), Zugehörigkeit zu Gruppen und Rollen sowie deine Zustimmung mit Datum. Zusätzlich die Einträge, die du mit einer Gruppe teilst (Einrichtungen, Abschüsse, Sichtungen, jeweils mit Position, Zeit, Wildart und, wenn vorhanden, Gewicht, Wildmarke, Notiz, Name der Kanzel und dem Wetter zum Zeitpunkt). Wer sie sehen darf, bestimmen die Rollen der Gruppe: Gäste sehen nur eine auf etwa 100 Meter gerundete Position und wenige Angaben. Die Einträge gehören dem Los: Sie bleiben erhalten, wenn du die Gruppe verlässt oder dein Konto löschst (dein Name wird dann entfernt).</p>'+
   '<h3>3. Was bleibt auf deinem Gerät?</h3><p>Alle Einträge, die du nicht teilst, bleiben ausschließlich in deinem Browser bzw. auf deinem Gerät. Ohne Konto werden keine Daten an einen Server gesendet, mit einer Ausnahme: Für die Wetteranzeige fragt die App open-meteo.com ab und sendet dabei nur deinen Standort auf etwa 5 km gerundet, ohne Namen oder Konto. Das lässt sich im Daten-Tab ausschalten.</p>'+
   '<h3>4. Wer kann was sehen?</h3><p>Geteilte Einträge sehen die Mitglieder der Gruppen, die das jeweilige Los verwalten, entsprechend ihrer Rolle. Die Rolle legt der Administrator der Gruppe fest. Mitglieder mit der Stufe „Ungefähr“ sehen Positionen nur auf etwa 100 Meter gerundet. Dein Anzeigename ist für Mitglieder deiner Gruppen sichtbar.</p>'+
@@ -265,9 +265,11 @@ $('#sheetBody').addEventListener('click',function(e){
     accRun(b,sbRaw('/auth/v1/recover',{method:'POST',body:{email:m2}}),function(){accNote('Falls die Adresse registriert ist, wurde eine E-Mail zum Zurücksetzen gesendet.',false)});
   }
   else if(a==='logout'){
-    var tok=ACC.sess&&ACC.sess.access;ACC.sess=null;ACC.groups=null;accSaveSess();renderHeader();
-    if(tok)sbRaw('/auth/v1/logout',{method:'POST'},tok).catch(function(){});
-    closeSheet();toast('Abgemeldet');
+    var pend=typeof SH!=='undefined'&&SH.q&&Object.keys(SH.q).length&&typeof shFlush==='function';
+    var fin=function(){var tok=ACC.sess&&ACC.sess.access;ACC.sess=null;ACC.groups=null;accSaveSess();renderHeader();
+      if(tok)sbRaw('/auth/v1/logout',{method:'POST'},tok).catch(function(){});
+      closeSheet();toast('Abgemeldet')};
+    if(pend)Promise.race([shFlush().catch(function(){}),new Promise(function(r){setTimeout(r,4000)})]).then(fin);else fin();
   }
   else if(a==='consent'){
     if(!($('#ac-ok')||{}).checked){accNote('Bitte die Datenschutzerklärung bestätigen.');return}

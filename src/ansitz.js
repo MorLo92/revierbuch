@@ -6,7 +6,7 @@ function saveRes(a){return guard(Store.setting({reservations:a}))}
 function resStart(r){return new Date(r.date+'T'+(r.from||'00:00'))}
 function resEnd(r){var s=resStart(r);if(!r.to)return new Date(r.date+'T23:59');var e=new Date(r.date+'T'+r.to);if(e<=s)e.setDate(e.getDate()+1);return e}
 function resUpcoming(){var n=new Date();return reservs().filter(function(r){return resEnd(r)>=n}).sort(function(a,b){return resStart(a)-resStart(b)})}
-function resNow(){return memo('ra'+new Date().toISOString().slice(0,13),function(){var m={},n=new Date(),eod=new Date();eod.setHours(23,59,59,999);reservs().forEach(function(r){if(resEnd(r)>n&&resStart(r)<=eod)m[r.seatId]=true});return m})}
+function resNow(){return memo('ra'+new Date().toISOString().slice(0,16),function(){var m={},n=new Date(),eod=new Date();eod.setHours(23,59,59,999);reservs().forEach(function(r){if(resEnd(r)>n&&resStart(r)<=eod)m[r.seatId]=true});return m})}
 function resDot(x,y){var o=11*MKS;ctx.beginPath();ctx.arc(x+o,y-o,6.5*MKS,0,7);ctx.fillStyle=pal.surface;ctx.fill();ctx.beginPath();ctx.arc(x+o,y-o,4.5*MKS,0,7);ctx.fillStyle='#E08A00';ctx.fill()}
 function seatsList(){return D.markers.filter(function(m){return m.type==='kanzel'||m.type==='bock'}).sort(function(a,b){return nat(a.name||'',b.name||'')})}
 function seatName(id){var m=postMarker(id);return m?(m.name||FAC[m.type].label):'Gelöschter Stand'}
@@ -33,6 +33,7 @@ function resForm(seatId,r){
   $('#rs-cancel').onclick=closeSheet;
   $$('#sheetBody [data-pi]').forEach(function(b){b.onclick=function(){var p=pre[+b.dataset.pi];$('#rs-from').value=p[1];$('#rs-to').value=p[2];confirmed=false;$('#rs-warn').hidden=true}});
   $$('#sheetBody select,#sheetBody input').forEach(function(x){x.addEventListener('input',function(){confirmed=false;$('#rs-warn').hidden=true})});
+  var warnAt=0;
   $('#rs-save').onclick=function(){
     var o={id:d.id,seatId:$('#rs-seat').value,date:$('#rs-date').value,from:$('#rs-from').value,to:$('#rs-to').value,who:$('#rs-who').value.trim(),note:$('#rs-note').value.trim()};
     if(!o.date||!o.from){toast('Bitte Datum und Beginn angeben.');return}
@@ -40,7 +41,8 @@ function resForm(seatId,r){
     var s=resStart(o),e=resEnd(o);if(e<new Date()){toast('Dieser Zeitraum liegt schon in der Vergangenheit.');return}
     var cf=reservs().filter(function(x){return x.id!==o.id&&x.seatId===o.seatId&&resStart(x)<e&&resEnd(x)>s});
     var ww=typeof wxResCheck==='function'?wxResCheck(o.seatId,s,e):'';
-    if((cf.length||ww)&&!confirmed){confirmed=true;var w=$('#rs-warn');w.hidden=false;w.innerHTML=(cf.length?'<span>Überschneidung:</span> <span data-noi18n>'+cf.map(function(x){return esc((x.who||'ohne Namen')+', '+fmtRes(x))}).join(' / ')+'.</span>':'')+(cf.length&&ww?'<br>':'')+ww+'<br><span>Tippe nochmal auf Speichern, um trotzdem zu reservieren.</span>';w.setAttribute('role','status');try{w.scrollIntoView({block:'nearest'});$('#rs-save').scrollIntoView({block:'nearest'})}catch(x){}return}
+    if(confirmed&&Date.now()-(warnAt||0)<800)return;
+    if((cf.length||ww)&&!confirmed){confirmed=true;warnAt=Date.now();var w=$('#rs-warn');w.hidden=false;w.innerHTML=(cf.length?'<span>Überschneidung:</span> <span data-noi18n>'+cf.map(function(x){return esc((x.who||'ohne Namen')+', '+fmtRes(x))}).join(' / ')+'.</span>':'')+(cf.length&&ww?'<br>':'')+ww+'<br><span>Tippe nochmal auf Speichern, um trotzdem zu reservieren.</span>';w.setAttribute('role','status');try{w.scrollIntoView({block:'nearest'});$('#rs-save').scrollIntoView({block:'nearest'})}catch(x){}return}
     var arr=reservs().slice(),i=arr.findIndex(function(x){return x.id===o.id});if(i>-1)arr[i]=o;else arr.push(o);
     saveRes(arr).then(function(){closeSheet();toast('Reserviert');if(S.tab==='hunt')renderHunt()},function(){});
   };

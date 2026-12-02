@@ -594,7 +594,7 @@ assert 'fonts.googleapis' not in src
 sub("loadLocal:function(){VER++;try{var j=JSON.parse(localStorage.getItem(LS)||'null');", "loadLocal:function(){VER++;try{var j=hsParse();")
 sub("  saveLocal:function(){VER++;try{", "  saveLocal:function(){VER++;if(this.nosave){this.pend=true;return}try{")
 sub("  S.lsFail=false;\n  ['markers','sightings','kills','lots']", "  S.lsFail=false;Store.nosave=true;\n  ['markers','sightings','kills','lots']")
-sub("  seq.then(function(){return st?Store.setting(st):null}).then(function(){\n    renderAll();", "  seq.then(function(){return st?Store.setting(st):null}).then(function(){\n    Store.nosave=false;Store.saveLocal();renderAll();")
+sub("  seq.then(function(){return st?Store.setting(st):null}).then(function(){\n    renderAll();", "  if(st)st=hsMergeSettings(D.settings,hsSettings(Object.assign({},st)));\n  seq.then(function(){return st?Store.setting(st):null}).then(function(){\n    Store.nosave=false;Store.saveLocal();renderAll();")
 sub("}).catch(function(e){toast('Einlesen fehlgeschlagen ('", "}).catch(function(e){Store.nosave=false;try{Store.saveLocal()}catch(x){}toast('Einlesen fehlgeschlagen ('")
 sub("if(o&&typeof o==='object'&&typeof o.id==='string'&&o.id&&chk[c](o)){seq=", "if(o&&typeof o==='object'&&typeof o.id==='string'&&o.id&&(c==='lots'||hsClean(o))&&chk[c](o)){seq=")
 sub("function openSheet(html){", "function openSheet(html){hsOpen();")
@@ -604,7 +604,7 @@ sub("    else{coll='kills';o={id:d.id,species:d.species,sex:d.sex,age:d.age,weig
 sub("function loop(){if(dirty)draw();requestAnimationFrame(loop)}", "function loop(){if(dirty)draw();if(document.hidden||(!dirty&&performance.now()-lastAct>3000&&!S.rec&&!S.guide))setTimeout(function(){requestAnimationFrame(loop)},200);else requestAnimationFrame(loop)}")
 sub("function loop(){", open('harden.js',encoding='utf8').read() + "function loop(){", )
 sub("#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));", "#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));")
-sub("</style>", "#sheetBody>.btnrow:has(#f-save){position:sticky;bottom:-1px;background:var(--surface,var(--bg));padding:10px 0 4px;z-index:2}\n</style>")
+sub("</style>", "#sheetBody>.btnrow:has(#f-save){position:sticky;bottom:-1px;box-shadow:0 26px 0 0 var(--surface,var(--bg));background:var(--surface,var(--bg));padding:10px 0 4px;z-index:2}\n</style>")
 
 # ---------- v60: Zusammenführen nach Änderungsdatum, CSP ----------
 sub("    var o=coll==='lots'?plain(obj):clone(obj);delete o.demo;\n", "    var o=coll==='lots'?plain(obj):clone(obj);delete o.demo;if(!(quiet&&o.upd))o.upd=new Date().toISOString();\n")
@@ -612,6 +612,17 @@ sub("var n=0,skip=0,seq=Promise.resolve()", "var n=0,skip=0,kept=0,seq=Promise.r
 sub("&&chk[c](o)){seq=seq.then(", "&&chk[c](o)){var ex=D[c].find(function(x){return x.id===o.id});if(ex&&impKeep(ex,o)){kept++;return}seq=seq.then(")
 sub("    else toast(n+' Einträge eingelesen'+(skip?", "    else if(kept&&!n)toast(kept+' Einträge blieben unverändert, weil sie lokal neuer sind.');\n    else toast(n+' Einträge eingelesen'+(skip?")
 sub("(skip?', '+skip+' übersprungen (unvollständig)':''));", "(skip?', '+skip+' übersprungen (unvollständig)':''));\n    if(kept&&n)setTimeout(function(){toast(kept+' Einträge blieben unverändert, weil sie lokal neuer sind.')},3200);")
+
+# ---------- v61: Liste begrenzen, schnelleres Datum ----------
+sub("function fmtDate(iso){var d=new Date(iso);return isNaN(d)?'':d.toLocaleString('de-LU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}", "var _fmtD=new Intl.DateTimeFormat('de-LU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});\nfunction fmtDate(iso){var d=new Date(iso);return isNaN(d)?'':_fmtD.format(d)}")
+sub("  else html+='<div class=\"rows\">'+list.map(function(it){\n    var o=it.o,mk=", "  else html+='<div class=\"rows\">'+list.slice(0,S.logMax||200).map(function(it){\n    var o=it.o,mk=")
+sub("  var keep=document.activeElement&&document.activeElement.id==='logQ';\n  $('#logBody').innerHTML=html;", "  if(list.length>(S.logMax||200))html+='<div class=\"btnrow\" style=\"margin-top:10px\"><button class=\"btn\" id=\"logMore\" type=\"button\">Mehr anzeigen</button></div>';\n  var keep=document.activeElement&&document.activeElement.id==='logQ';\n  $('#logBody').innerHTML=html;\n  var lm=$('#logMore');if(lm)lm.onclick=function(){S.logMax=(S.logMax||200)+300;renderLog()};")
+sub("$('#logQ').oninput=function(e){S.logQ=e.target.value;renderLog()};", "$('#logQ').oninput=function(e){S.logQ=e.target.value;S.logMax=200;renderLog()};")
+# SW: nur echtes HTML der App übernehmen
+sub("x","x") if False else None
+
+sub("localStorage.setItem(LS,JSON.stringify({markers:D.markers", "hsMerge();localStorage.setItem(LS,Store.lastRaw=JSON.stringify({markers:D.markers")
+sub("    if(i>-1)arr[i]=o;else arr.push(o);this.saveLocal();if(!quiet)renderAll();return Promise.resolve();", "    var prevO=i>-1?arr[i]:null;if(i>-1)arr[i]=o;else arr.push(o);S.lsFail=false;this.saveLocal();\n    if(S.lsFail&&!this.nosave){if(prevO)arr[i]=prevO;else arr.pop();if(!quiet)renderAll();return Promise.reject(new Error('quota'))}\n    if(!quiet)renderAll();return Promise.resolve();")
 
 # ---------- Drückjagd-Planung ----------
 sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('share.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('intro.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
@@ -664,7 +675,7 @@ sub("var its=items(),best=null,bd=24;", "var its=items(),best=null,bd=Math.max(1
 # ---------- Abschussplan + Tracks ----------
 sub("  html+='<p class=\"hint\">Der Vergleich mit dem Abschussplan kommt in Version 2.</p>';", "  html+=planCardHtml(Y,kills);")
 sub("$('#statYear').onchange=function(e){S.statYear=e.target.value;renderStats()};", "$('#statYear').onchange=function(e){S.statYear=e.target.value;renderStats()};\n  bindPlan(Y);")
-sub(".pick input{width:22px;height:22px;flex:none}", ".pick input{width:22px;height:22px;flex:none}\n.plrow{display:grid;grid-template-columns:1.3fr 1fr .7fr auto;gap:6px;align-items:start}")
+sub(".pick input{width:22px;height:22px;flex:none}", ".pick input{width:22px;height:22px;flex:none}\n.plrow{display:grid;grid-template-columns:1fr .8fr 52px;gap:6px;align-items:start}.plrow>label:first-child{grid-column:1/-1}.plrow>button{min-width:44px;min-height:44px}")
 sub("html+=srcCardHtml()+diagCardHtml();", "html+=trkCardHtml()+srcCardHtml()+diagCardHtml();")
 sub("bindSources();bindDiag();", "bindSources();bindDiag();bindTracks();")
 sub("S.gpsState='on';dirty=true;renderHeader();updateGuide()}", "S.gpsState='on';dirty=true;renderHeader();updateGuide();trkPoint()}")
@@ -824,7 +835,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v60';
+const VERSION='v61';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;
@@ -863,12 +874,12 @@ async function swr(req, name) {
 async function page(req) {
   const cache = await caches.open(SHELL);
   const hit = await cache.match('index.html');
-  if (hit) { fetch('index.html', { cache: 'no-cache' }).then(r => { if (r && r.ok) cache.put('index.html', r); }).catch(() => {}); return hit; }
+  if (hit) { fetch('index.html', { cache: 'no-cache' }).then(async r => { if (r && r.ok && !r.redirected) { const tx = await r.text(); if (tx.indexOf('id="app"') > -1 && tx.indexOf('Revierbuch') > -1) cache.put('index.html', new Response(tx, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); } }).catch(() => {}); return hit; }
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
     const res = await fetch('index.html', { cache: 'no-cache', signal: ctl.signal });
     clearTimeout(t);
-    if (res && res.ok) { cache.put('index.html', res.clone()); return res; }
+    if (res && res.ok && !res.redirected) { const tx = await res.clone().text(); if (tx.indexOf('id="app"') > -1 && tx.indexOf('Revierbuch') > -1) { cache.put('index.html', new Response(tx, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); return res; } }
   } catch (_) {}
   return (await cache.match('index.html')) || fetch(req);
 }

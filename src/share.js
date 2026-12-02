@@ -51,7 +51,7 @@ function shEligFor(coll,o){return shOn()&&shElig(shLotNo(o.lat,o.lon),SH_CAT[col
 function shWx(w){if(!w)return undefined;var r={};['t','w','d','g','p','c','at'].forEach(function(k){if(typeof w[k]==='number'&&isFinite(w[k]))r[k]=w[k]});return Object.keys(r).length?r:undefined}
 function shData(coll,o){
   var d={};
-  if(coll==='kills'){d.species=o.species;d.sex=o.sex;d.age=o.age;d.ts=o.ts;if(typeof o.weight==='number')d.weight=o.weight;if(o.tag)d.tag=String(o.tag).slice(0,40)}
+  if(coll==='kills'){d.species=o.species;d.sex=o.sex;d.age=o.age;d.ts=o.ts;if(typeof o.weight==='number')d.weight=Math.round(o.weight*10)/10;if(o.tag)d.tag=String(o.tag).slice(0,40)}
   else if(coll==='sightings'){d.species=o.species;d.sex=o.sex;d.count=o.count||1;d.ts=o.ts}
   else{d.type=o.type;d.name=String(o.name||'').slice(0,80);var w=typeof wxSeatWind==='function'?wxSeatWind(o):undefined;if(w!==undefined)d.wind=w}
   if(o.note)d.note=String(o.note).slice(0,500);
@@ -68,9 +68,9 @@ function shFlush(){
   var res=true;
   SH.fl=ids.reduce(function(p,id){return p.then(function(){
     var op=SH.q[id];if(!op||!res)return;
-    var rq=op.del?sbApi('/rest/v1/shared_items?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{deleted:true},headers:{Prefer:'return=minimal'}})
+    var rq=op.del?sbApi('/rest/v1/shared_items?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{deleted:true},headers:{Prefer:'return=representation'}})
       :sbApi('/rest/v1/shared_items?on_conflict=id',{method:'POST',body:{id:id,lot_id:op.lot,category:op.cat,lat:op.lat,lon:op.lon,data:op.data,deleted:false},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
-    return rq.then(function(){if(SH.q[id]===op)delete SH.q[id];if(op.del)delete SH.up[id];else SH.up[id]=1;shSaveQ()},function(e){
+    return rq.then(function(r){if(op.del&&Array.isArray(r)&&r.length===0){if(SH.q[id]===op)delete SH.q[id];shSaveQ();SH.ferr='Du darfst diesen geteilten Eintrag nicht löschen. Er bleibt für die Gruppe sichtbar.';return}if(SH.q[id]===op)delete SH.q[id];if(op.del)delete SH.up[id];else SH.up[id]=1;shSaveQ()},function(e){
       var st=e&&e.status;
       if(st&&st>=400&&st<500&&st!==401&&st!==408&&st!==429){if(SH.q[id]===op)delete SH.q[id];shSaveQ();SH.ferr=(st===403||st===400)?'Ein Eintrag konnte nicht geteilt werden (keine Berechtigung).':'Ein Eintrag konnte nicht geteilt werden.'}
       else{op.n=(op.n||0)+1;if(op.n>=6&&SH.q[id]===op){delete SH.q[id];SH.ferr='Ein Eintrag konnte nicht geteilt werden.'}shSaveQ();res=false}
