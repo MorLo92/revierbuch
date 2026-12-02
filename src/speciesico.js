@@ -21,6 +21,7 @@ function spHead(x,y,R,sp,dot){
 function spMark(x,y,sp,sel,n,isSight){
   var dot=isSight?pal.sicht:pal.kill;
   ctx.save();ctx.translate(x,y);ctx.scale(MKS,MKS);
+  if(isSight){ctx.beginPath();ctx.arc(0,0,20,0,7);ctx.lineWidth=5.5;ctx.strokeStyle=pal.surface;ctx.stroke();ctx.setLineDash([5,3.5]);ctx.lineWidth=2.5;ctx.strokeStyle=dot;ctx.stroke();ctx.setLineDash([])}
   ctx.beginPath();ctx.arc(0,0,sel?18:15.5,0,7);ctx.fillStyle=sel?pal.ink:pal.surface;ctx.fill();
   ctx.beginPath();ctx.arc(0,0,13.5,0,7);ctx.fillStyle=dot;ctx.fill();
   spHead(0,0,13.5,sp,dot);
@@ -38,5 +39,5 @@ function spBadge(kind,o){
     if(c==='f')return '<path d="'+d+'" fill="#fff"/>';
     if(c==='r')return '<path d="'+d+'" style="fill:'+col+'"/>';
     return '<path d="'+d+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(c==='s'?'stroke="#fff"':'style="stroke:'+col+'"')+'/>'}).join('');
-  return '<span class="mk spb" style="background:transparent;position:relative"><svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><circle cx="24" cy="24" r="23" style="fill:'+col+'"/><g transform="translate(24 25) scale(.84) translate(-24 -24)">'+ops+'</g></svg>'+(n>1?'<b style="position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;border-radius:8px;background:var(--ink);color:var(--surface);font:700 10px/15px var(--font-body,inherit);text-align:center;padding:0 3px">'+n+'</b>':'')+'</span>';
+  return '<span class="mk spb" style="background:transparent;position:relative"><svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><circle cx="24" cy="24" r="23" style="fill:'+col+'"/>'+(kind==='sight'?'<circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>':'')+'<g transform="translate(24 25) scale(.84) translate(-24 -24)">'+ops+'</g></svg>'+(n>1?'<b style="position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;border-radius:8px;background:var(--ink);color:var(--surface);font:700 10px/15px var(--font-body,inherit);text-align:center;padding:0 3px">'+n+'</b>':'')+'</span>';
 }

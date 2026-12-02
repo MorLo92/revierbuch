@@ -606,6 +606,13 @@ sub("function loop(){", open('harden.js',encoding='utf8').read() + "function loo
 sub("#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));", "#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));")
 sub("</style>", "#sheetBody>.btnrow:has(#f-save){position:sticky;bottom:-1px;background:var(--surface,var(--bg));padding:10px 0 4px;z-index:2}\n</style>")
 
+# ---------- v60: Zusammenführen nach Änderungsdatum, CSP ----------
+sub("    var o=coll==='lots'?plain(obj):clone(obj);delete o.demo;\n", "    var o=coll==='lots'?plain(obj):clone(obj);delete o.demo;if(!(quiet&&o.upd))o.upd=new Date().toISOString();\n")
+sub("var n=0,skip=0,seq=Promise.resolve()", "var n=0,skip=0,kept=0,seq=Promise.resolve()")
+sub("&&chk[c](o)){seq=seq.then(", "&&chk[c](o)){var ex=D[c].find(function(x){return x.id===o.id});if(ex&&impKeep(ex,o)){kept++;return}seq=seq.then(")
+sub("    else toast(n+' Einträge eingelesen'+(skip?", "    else if(kept&&!n)toast(kept+' Einträge blieben unverändert, weil sie lokal neuer sind.');\n    else toast(n+' Einträge eingelesen'+(skip?")
+sub("(skip?', '+skip+' übersprungen (unvollständig)':''));", "(skip?', '+skip+' übersprungen (unvollständig)':''));\n    if(kept&&n)setTimeout(function(){toast(kept+' Einträge blieben unverändert, weil sie lokal neuer sind.')},3200);")
+
 # ---------- Drückjagd-Planung ----------
 sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('share.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('intro.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
 sub(".tabs{display:grid;grid-template-columns:repeat(4,1fr);", ".tabs{display:grid;grid-template-columns:repeat(5,1fr);")
@@ -789,6 +796,7 @@ html = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
         + head_part + '</head>\n<body>\n' + body_part.replace('</script>\n', '</script>\n</body>\n</html>\n', 1) if False else None)
 # (assembled below to keep the string simple)
 doc = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
+       '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://*.geoportail.lu https://*.openstreetmap.org; connect-src \'self\' https://vwcfcuwnevbgqeggkfgo.supabase.co https://api.open-meteo.com https://archive-api.open-meteo.com https://*.geoportail.lu; font-src \'self\' data:; object-src \'none\'; base-uri \'none\'; form-action \'none\'; frame-src \'none\'; worker-src \'self\'; manifest-src \'self\'">\n'
        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
        '<meta name="theme-color" content="#1E3A2C" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B100D" media="(prefers-color-scheme: dark)">\n<link rel="manifest" href="manifest.webmanifest">\n'
        '<link rel="icon" href="icon-192.png" type="image/png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
@@ -816,7 +824,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v59';
+const VERSION='v60';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;

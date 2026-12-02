@@ -103,7 +103,8 @@ var PRIV_HTML=function(){
   '<h3>6. Speicherung und Dienstleister</h3><p>Die Daten werden bei Supabase gespeichert. Die Datenbank liegt in Frankfurt am Main (EU). Eine Weitergabe zu Werbezwecken findet nicht statt.</p>'+
   '<h3>7. Speicherdauer</h3><p>Deine Daten werden gespeichert, solange dein Konto besteht. Du kannst dein Konto in der App jederzeit selbst löschen; dann werden E-Mail, Name, Zustimmung und Mitgliedschaften gelöscht. Einträge, die du mit einer Gruppe geteilt hast, gehören zum Los und bleiben für die Gruppe erhalten; sie werden dann nicht mehr dir zugeordnet. Wenn die Verwaltung eines Loses endet, entscheidet der letzte Administrator, welche Einträge gelöscht werden.</p>'+
   '<h3>8. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Wende dich dazu an die oben genannte Kontaktadresse. Du kannst dich außerdem bei der zuständigen Aufsichtsbehörde beschweren, in Luxemburg ist das die Commission nationale pour la protection des données (CNPD, cnpd.lu).</p>'+
-  '<p class="hint">Fassung 1</p>';
+  '<h3>9. Kartendienste und Schriften</h3><p>Die Kartenkacheln lädt die App direkt von geoportail.lu (Administration du cadastre et de la topographie, Luxemburg) und je nach Kartenart von OpenStreetMap. Diese Dienste erhalten dabei technisch bedingt deine IP-Adresse und sehen, welcher Kartenausschnitt angefordert wird. Das gilt auch ohne Konto. Bereits geladene Kacheln speichert die App auf deinem Gerät. Die Anbieter haben eigene Datenschutzhinweise. Die Schriften kommen vom Gerät, es werden keine Schriften von Google geladen.</p>'+
+  '<p class="hint">Fassung 2</p>';
 };
 function accPrivacy(){
   accShell('Datenschutzerklärung','<div class="privtxt" style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 12px 8px;background:var(--bg);font-size:14px;line-height:1.45">'+PRIV_HTML()+'</div>'+

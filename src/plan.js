@@ -1,10 +1,12 @@
 /* ---------- Abschussplan: Soll/Ist-Vergleich ---------- */
 var CATS={all:'Alle',m:'männlich',w:'weiblich',juv:'Jungtiere'};
 function planOf(y){return (D.settings.plans&&D.settings.plans[y])||[]}
-function planCount(l,kills,y){return kills.filter(function(k){return new Date(k.ts).getFullYear()===y&&k.species===l.species&&(l.cat==='all'||(l.cat==='m'&&k.sex==='m')||(l.cat==='w'&&k.sex==='w')||(l.cat==='juv'&&k.age==='juv'))}).length}
+function jagdJahr(ts){var d=new Date(ts);return d.getMonth()>=3?d.getFullYear():d.getFullYear()-1}
+function jjLabel(y){return y+'/'+String((y+1)%100).padStart(2,'0')}
+function planCount(l,kills,y){return kills.filter(function(k){return jagdJahr(k.ts)===y&&k.species===l.species&&(l.cat==='all'||(l.cat==='m'&&k.sex==='m')||(l.cat==='w'&&k.sex==='w')||(l.cat==='juv'&&k.age==='juv'))}).length}
 function planCardHtml(Y,kills){
-  var y=Y==='all'?new Date().getFullYear():+Y,pl=planOf(y),h='<div class="card"><h2 class="sec">Abschussplan '+y+'</h2>';
-  if(!pl.length)h+='<p class="hint">Noch kein Plan für '+y+'. Trage ein, wie viele Stücke je Wildart geplant sind, dann siehst du hier, wie weit du bist.</p>';
+  var y=Y==='all'?jagdJahr(new Date()):+Y,pl=planOf(y),h='<div class="card"><h2 class="sec"><span>Abschussplan</span> <span data-noi18n>'+jjLabel(y)+'</span></h2>';
+  if(!pl.length)h+='<p class="hint"><span>Noch kein Plan für das Jagdjahr</span> <span data-noi18n>'+jjLabel(y)+'.</span> <span>Trage ein, wie viele Stücke je Wildart geplant sind, dann siehst du hier, wie weit du bist.</span></p>';
   else{
     h+='<div class="bars">'+pl.map(function(l){
       var n=planCount(l,kills,y),t=l.target||0,over=n>t,pct=t?Math.min(100,Math.round(n/t*100)):(n?100:0);
@@ -12,14 +14,14 @@ function planCardHtml(Y,kills){
       return '<div class="bar"><span class="bl">'+esc(l.species)+(l.cat!=='all'?' · '+CATS[l.cat]:'')+'<small>'+st+'</small></span><span class="bt"><i style="width:'+pct+'%'+(over?';background:var(--kill)':'')+'"></i></span><span class="bv">'+n+'/'+t+'</span></div>'}).join('')+'</div>';
   }
   h+='<div class="btnrow"><button class="btn" id="plEdit" type="button">'+(pl.length?'Plan bearbeiten':'Plan eintragen')+'</button></div>'+
-    '<p class="hint">Gezählt werden die Abschüsse im Kalenderjahr '+y+(Y==='all'?' (wähle oben ein Jahr für ein anderes Jahr)':'')+'.</p></div>';
+    '<p class="hint"><span>Gezählt werden die Abschüsse im Jagdjahr (1. April bis 31. März)</span> <span data-noi18n>'+jjLabel(y)+'</span>'+(Y==='all'?' <span>(wähle oben ein Jahr für ein anderes Jahr)</span>':'')+'</p></div>';
   return h;
 }
-function bindPlan(Y){var b=$('#plEdit');if(b)b.onclick=function(){planSheet(Y==='all'?new Date().getFullYear():+Y)}}
+function bindPlan(Y){var b=$('#plEdit');if(b)b.onclick=function(){planSheet(Y==='all'?jagdJahr(new Date()):+Y)}}
 function planSheet(y){
   var lines=planOf(y).map(function(l){return Object.assign({id:uid('p')},l)});
-  openSheet('<h2>Abschussplan '+y+'</h2><p class="hint">Je Zeile eine Wildart, optional eingeschränkt auf männlich, weiblich oder Jungtiere, mit der geplanten Stückzahl.</p><div id="pl-list"></div>'+
-    '<div class="btnrow"><button class="btn" id="pl-add" type="button">+ Zeile</button>'+(planOf(y-1).length&&!lines.length?'<button class="btn" id="pl-prev" type="button">Plan '+(y-1)+' übernehmen</button>':'')+'</div>'+
+  openSheet('<h2><span>Abschussplan</span> <span data-noi18n>'+jjLabel(y)+'</span></h2><p class="hint">Je Zeile eine Wildart, optional eingeschränkt auf männlich, weiblich oder Jungtiere, mit der geplanten Stückzahl.</p><div id="pl-list"></div>'+
+    '<div class="btnrow"><button class="btn" id="pl-add" type="button">+ Zeile</button>'+(planOf(y-1).length&&!lines.length?'<button class="btn" id="pl-prev" type="button">Plan '+jjLabel(y-1)+' übernehmen</button>':'')+'</div>'+
     '<div class="btnrow"><button class="btn primary" id="pl-save" type="button" style="flex:2">Speichern</button><button class="btn" id="pl-cancel" type="button" style="flex:1">Abbrechen</button></div>');
   function paint(){
     var box=$('#pl-list');

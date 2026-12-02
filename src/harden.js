@@ -33,3 +33,4 @@ function hsOvOk(){if(!S.form||!S.form.d)return true;if(Date.now()<(S.ovArm||0)){
 window.addEventListener('storage',function(e){if(e.key!==LS||S.mode!=='local'||!$('#sheet').hidden)return;try{Store.loadLocal();renderAll()}catch(x){}});
 /* Ruhe: Zeichenschleife drosseln */
 var lastAct=performance.now();['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(function(t){window.addEventListener(t,function(){lastAct=performance.now()},{passive:true,capture:true})});
+function impKeep(a,b){return !!a.upd&&(!b.upd||b.upd<=a.upd)}

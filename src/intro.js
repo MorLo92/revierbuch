@@ -24,7 +24,15 @@ var INTRO={
  parcel:['Deine erste Fläche',[
   'Flächen sind Felder, Wiesen oder Waldparzellen, zum Beispiel für Wildschäden.',
   'Verschiebe die Karte, bis das Fadenkreuz auf einer Ecke liegt, und tippe auf „Punkt setzen“. Auch Katasterparzellen lassen sich antippen.',
-  'Zu jeder Fläche kannst du später Wildschäden mit Preis pro ar erfassen.']]
+  'Zu jeder Fläche kannst du später Wildschäden mit Preis pro ar erfassen.']],
+ dmg:['Dein erster Wildschaden',[
+  'Ein Wildschaden gehört immer zu einer Fläche. Wähle die betroffene Fläche oben im Formular.',
+  'Trage Datum, Verursacher, geschädigte Fläche in ar und den Preis pro ar ein. Mit „Ganze Fläche übernehmen“ setzt die App die ganze Fläche ein.',
+  'Die App rechnet den Gesamtbetrag aus. Die Summen siehst du pro Fläche und in der Statistik.']],
+ shot:['Deine erste Schussmeldung',[
+  'Wähle den Posten, die Wildart, das Geschlecht und das Ergebnis laut Schütze. Den Anschuss setzt du auf der Karte.',
+  'Bei „Unklar“ und „Flüchtig“ legt die App automatisch eine offene Nachsuche an. Offene Nachsuchen siehst du gesammelt oben in der Drückjagd-Liste.',
+  'Trage den Nachsuchenführer mit Telefonnummer ein und setze den Stand der Nachsuche, bis das Stück gefunden ist oder die Suche beendet wird.']]
 };
 function introSeen(k){try{var o=JSON.parse(localStorage.getItem(INTRO_KEY)||'{}');return !!o[k]}catch(e){return true}}
 function introMark(k){try{var o=JSON.parse(localStorage.getItem(INTRO_KEY)||'{}');o[k]=1;localStorage.setItem(INTRO_KEY,JSON.stringify(o))}catch(e){}}
@@ -42,3 +50,9 @@ newEntry=function(kind,at){
   if(INTRO[kind]&&!introSeen(kind)){introShow(kind,function(){_introNe(kind,at)});return}
   return _introNe.apply(this,arguments);
 };
+if(typeof damageForm==='function'){var _introDm=damageForm;damageForm=function(pid,dm){
+  if(!dm&&parcels().length&&!introSeen('dmg')){introShow('dmg',function(){_introDm(pid,dm)});return}
+  return _introDm.apply(this,arguments)}}
+if(typeof shotFormShow==='function'){var _introSh=shotFormShow;shotFormShow=function(hid,d,edit){
+  if(!edit&&!introSeen('shot')){introShow('shot',function(){_introSh(hid,d,edit)});return}
+  return _introSh.apply(this,arguments)}}
