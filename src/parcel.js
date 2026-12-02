@@ -101,7 +101,7 @@ function polyDraw(title,done,initial){
       if(k>-1){sel.splice(k,1);upd();toast('Parzelle abgewählt.');return}
       sel.push({pts:np,ref:ref});upd();fitBox(parBox({rings:sel.map(function(x){return x.pts}),pts:np}));
       toast((r.hit?'Parzelle übernommen. ':'Nächste Parzelle übernommen, bitte prüfen. ')+'Weitere Parzelle: Fadenkreuz darauf, „Kataster“. Nochmal dieselbe tippen wählt sie ab. Dann „Fertig“.')
-    },function(e){toast('Kataster nicht verfügbar ('+(e&&e.message||'Fehler')+'). Bitte von Hand einzeichnen.')})
+    },function(e){toast(trT('Kataster nicht verfügbar')+' ('+(e&&e.message||trT('Fehler'))+'). '+trT('Bitte von Hand einzeichnen.'))})
     .then(function(){cad.disabled=false;cad.textContent='Kataster'});
   };
   cancel.onclick=function(){cleanup();endPlace()};

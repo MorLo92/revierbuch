@@ -46,3 +46,42 @@ function hsMerge(){var raw=null,j;try{raw=localStorage.getItem(LS)}catch(e){retu
 var HS_LST=['hunts','parcels','damages','reservations','tracks'];
 function hsMergeSettings(loc,imp){if(!imp)return imp;HS_LST.forEach(function(k){if(Array.isArray(imp[k])){var base=Array.isArray(loc&&loc[k])?loc[k]:[],ids={};base.forEach(function(x){if(x&&x.id)ids[x.id]=1});imp[k]=base.concat(imp[k].filter(function(x){return x&&x.id&&!ids[x.id]}))}});
   if(imp.plans&&typeof imp.plans==='object'){imp.plans=Object.assign({},imp.plans,(loc&&loc.plans)||{})}return imp}
+function trT(x){var r=typeof trStr==='function'?trStr(x):null;return r==null?x:r}
+/* ---------- Marker bündeln (Cluster), wenn sehr viele auf dem Schirm sind ---------- */
+function itemsC(){
+  var its=items();if(its.length<80||S.view.z>=17)return its;
+  var cell=Math.max(48,56*MKS),on=[],i,s,o;
+  for(i=0;i<its.length;i++){o=its[i].o;s=toScr(o.lat,o.lon);if(s.x<-60||s.x>W+60||s.y<-60||s.y>H+60)continue;its[i]._s=s;on.push(its[i])}
+  if(on.length<60)return its;
+  var g={},out=[];
+  on.forEach(function(it){if(S.sel&&S.sel.id===it.o.id){out.push(it);return}var k=Math.floor(it._s.x/cell)+':'+Math.floor(it._s.y/cell);(g[k]=g[k]||[]).push(it)});
+  Object.keys(g).forEach(function(k){var a=g[k];if(a.length<2){out.push(a[0]);return}
+    var la=0,lo=0,n=0;a.forEach(function(it){la+=it.o.lat;lo+=it.o.lon;n+=(it.k==='sight'?(it.o.count||1):1)});
+    out.push({k:'clu',o:{id:'clu'+k,lat:la/a.length,lon:lo/a.length,n:a.length,tot:n}})});
+  return out}
+function cluMark(x,y,n){var r=Math.min(26,13+Math.sqrt(n)*3.2);
+  ctx.beginPath();ctx.arc(x,y,r+3,0,7);ctx.fillStyle=pal.surface;ctx.fill();
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=pal.ink;ctx.fill();
+  ctx.fillStyle=pal.surface;ctx.font='700 14px "Barlow Condensed",Arial Narrow,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),x,y+.5)}
+/* ---------- Rückholen: Rettungskopie und Import rückgängig ---------- */
+function hsSnap(){try{var raw=localStorage.getItem(LS);if(raw){localStorage.setItem(LS+'.prev',raw);localStorage.setItem(LS+'.prevAt',new Date().toISOString())}}catch(e){try{localStorage.removeItem(LS+'.prev')}catch(x){}}}
+function hsHas(k){try{return !!localStorage.getItem(LS+k)}catch(e){return false}}
+function hsRescueHtml(){
+  if(S.mode==='cloud')return '';
+  var pv=hsHas('.prev'),co=hsHas('.corrupt');if(!pv&&!co)return '';
+  var at='';try{var a=localStorage.getItem(LS+'.prevAt');if(a)at=fmtDate(a)}catch(e){}
+  return '<div class="card"><h2 class="sec">Rückholen</h2>'+
+   (pv?'<p class="hint"><span>Vor dem letzten Einlesen einer Sicherung hat die App deinen Stand gesichert.</span> <span data-noi18n>'+esc(at)+'</span></p><div class="btnrow"><button class="btn" id="hsUndo" type="button">Letztes Einlesen rückgängig machen</button></div>':'')+
+   (co?'<p class="hint">Beim Start waren die gespeicherten Daten beschädigt. Die App hat eine Kopie aufgehoben. Du kannst sie herunterladen und aufbewahren.</p><div class="btnrow"><button class="btn" id="hsRescue" type="button">Rettungskopie herunterladen</button><button class="btn sm danger" id="hsRescueDel" type="button">Rettungskopie löschen</button></div>':'')+'</div>'}
+function hsRescueBind(){
+  var u=$('#hsUndo');if(u)u.onclick=function(){
+    if(u.dataset.s!=='1'){u.dataset.s='1';u.textContent=trT('Wirklich zurücksetzen? Eingelesenes geht verloren.');return}
+    var j=null;try{j=JSON.parse(localStorage.getItem(LS+'.prev'))}catch(e){}
+    if(!j||typeof j!=='object'){toast('Die Sicherung ist nicht lesbar.');return}
+    ['markers','sightings','kills','lots'].forEach(function(n){D[n]=Array.isArray(j[n])?j[n].filter(function(o){return o&&typeof o.id==='string'}):[];if(n!=='lots')D[n].forEach(hsClean)});
+    D.lots.forEach(function(l){try{prepCustom(l)}catch(e){}});D.settings=hsSettings(j.settings);
+    S.lsFail=false;Store.saveLocal();try{localStorage.removeItem(LS+'.prev');localStorage.removeItem(LS+'.prevAt')}catch(e){}
+    renderAll();toast(S.lsFail?'Der Speicher ist voll: Die Daten konnten nicht gespeichert werden.':'Das Einlesen wurde rückgängig gemacht.')};
+  var r=$('#hsRescue');if(r)r.onclick=function(){var raw='';try{raw=localStorage.getItem(LS+'.corrupt')||''}catch(e){}
+    saveFile({filename:'revierbuch-rettung-'+today()+'.txt',data:raw}).then(function(){toast('Rettungskopie gespeichert')}).catch(function(e){if(!e||e.code!=='declined')toast('Speichern nicht möglich.')})};
+  var d=$('#hsRescueDel');if(d)d.onclick=function(){if(d.dataset.s!=='1'){d.dataset.s='1';d.textContent=trT('Wirklich löschen?');return}try{localStorage.removeItem(LS+'.corrupt')}catch(e){}renderData()}}

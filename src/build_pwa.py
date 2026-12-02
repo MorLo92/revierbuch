@@ -624,6 +624,7 @@ sub("x","x") if False else None
 sub("localStorage.setItem(LS,JSON.stringify({markers:D.markers", "hsMerge();localStorage.setItem(LS,Store.lastRaw=JSON.stringify({markers:D.markers")
 sub("    if(i>-1)arr[i]=o;else arr.push(o);this.saveLocal();if(!quiet)renderAll();return Promise.resolve();", "    var prevO=i>-1?arr[i]:null;if(i>-1)arr[i]=o;else arr.push(o);S.lsFail=false;this.saveLocal();\n    if(S.lsFail&&!this.nosave){if(prevO)arr[i]=prevO;else arr.pop();if(!quiet)renderAll();return Promise.reject(new Error('quota'))}\n    if(!quiet)renderAll();return Promise.resolve();")
 
+
 # ---------- Drückjagd-Planung ----------
 sub('function loop(){', open('ansitz.js',encoding='utf8').read() + open('hunt.js',encoding='utf8').read() + open('plan.js',encoding='utf8').read() + open('track.js',encoding='utf8').read() + open('parcel.js',encoding='utf8').read() + open('lotplan.js',encoding='utf8').read() + open('seasons.js',encoding='utf8').read() + open('statlayout.js',encoding='utf8').read() + open('start.js',encoding='utf8').read() + open('wx.js',encoding='utf8').read() + open('recent.js',encoding='utf8').read() + open('tabs.js',encoding='utf8').read() + open('legend.js',encoding='utf8').read() + open('speciesico.js',encoding='utf8').read() + open('sight.js',encoding='utf8').read() + open('account.js',encoding='utf8').read() + open('groups.js',encoding='utf8').read() + open('share.js',encoding='utf8').read() + open('welcome.js',encoding='utf8').read() + open('intro.js',encoding='utf8').read() + open('theme.js',encoding='utf8').read() + open('native.js',encoding='utf8').read() + open('i18n.js',encoding='utf8').read() + 'function loop(){')
 sub(".tabs{display:grid;grid-template-columns:repeat(4,1fr);", ".tabs{display:grid;grid-template-columns:repeat(5,1fr);")
@@ -672,12 +673,19 @@ sub("ctx.arc(s.x,s.y,sel?6:4,0,7);ctx.fillStyle=pal.ink;ctx.fill();ctx.font='600
 sub("var its=items(),best=null,bd=24;", "var its=items(),best=null,bd=Math.max(16,24*MKS);")
 
 
+sub("  var its=items();\n  its.forEach(function(it){\n    var o=it.o,s=toScr(o.lat,o.lon);if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30)return;\n", "  var its=itemsC();\n  its.forEach(function(it){\n    var o=it.o,s=toScr(o.lat,o.lon);if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30)return;\n    if(it.k==='clu'){cluMark(s.x,s.y,o.n);return}\n")
+sub("var its=items(),best=null,bd=Math.max(16,24*MKS);", "var its=itemsC(),best=null,bd=Math.max(16,24*MKS);")
+sub("  if(best){S.sel={k:best.k,id:best.o.id};dirty=true;showDetail(best.k,best.o);return}", "  if(best&&best.k==='clu'){anchor({lat:best.o.lat,lon:best.o.lon},W/2,H/2,Math.min(19,S.view.z+2));return}\n  if(best){S.sel={k:best.k,id:best.o.id};dirty=true;showDetail(best.k,best.o);return}")
+
+sub("S.lsFail=false;Store.nosave=true;", "S.lsFail=false;hsSnap();Store.nosave=true;")
+sub("  html+='<div class=\"card\"><h2 class=\"sec\">Beispieldaten</h2>", "  html+=hsRescueHtml();\n  html+='<div class=\"card\"><h2 class=\"sec\">Beispieldaten</h2>")
+
 # ---------- Abschussplan + Tracks ----------
 sub("  html+='<p class=\"hint\">Der Vergleich mit dem Abschussplan kommt in Version 2.</p>';", "  html+=planCardHtml(Y,kills);")
 sub("$('#statYear').onchange=function(e){S.statYear=e.target.value;renderStats()};", "$('#statYear').onchange=function(e){S.statYear=e.target.value;renderStats()};\n  bindPlan(Y);")
 sub(".pick input{width:22px;height:22px;flex:none}", ".pick input{width:22px;height:22px;flex:none}\n.plrow{display:grid;grid-template-columns:1fr .8fr 52px;gap:6px;align-items:start}.plrow>label:first-child{grid-column:1/-1}.plrow>button{min-width:44px;min-height:44px}")
 sub("html+=srcCardHtml()+diagCardHtml();", "html+=trkCardHtml()+srcCardHtml()+diagCardHtml();")
-sub("bindSources();bindDiag();", "bindSources();bindDiag();bindTracks();")
+sub("bindSources();bindDiag();", "bindSources();bindDiag();bindTracks();hsRescueBind();")
 sub("S.gpsState='on';dirty=true;renderHeader();updateGuide()}", "S.gpsState='on';dirty=true;renderHeader();updateGuide();trkPoint()}")
 sub("if(document.visibilityState==='visible'&&S.guide)keepAwake(true)", "if(document.visibilityState==='visible'&&(S.guide||S.rec))keepAwake(true)")
 sub("+(S.grp?'<button type=\"button\" class=\"chip\" id=\"grpChip\"", "+(S.rec?'<button type=\"button\" class=\"chip\" id=\"recChip\" style=\"--c:#E08A00\"><i></i>Aufzeichnung '+trkKm(S.rec.dist)+' ■</button>':'')+(S.grp?'<button type=\"button\" class=\"chip\" id=\"grpChip\"")
@@ -835,7 +843,7 @@ json.dump({
 
 # ---------- service worker ----------
 open(OUT + '/sw.js', 'w', encoding='utf8').write(r'''/* Revierbuch service worker: app shell offline, map tiles cached as they are viewed */
-const VERSION='v61';
+const VERSION='v62';
 const SHELL = 'shell-' + VERSION, TILES = 'tiles-v1', FONTS = 'fonts-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lots-lu.geojson', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const MAX_TILES = 6000;
